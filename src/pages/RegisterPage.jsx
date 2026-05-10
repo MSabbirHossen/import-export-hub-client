@@ -1,9 +1,20 @@
-// Register page - new user signup with validation
-import React, { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+
+import { motion } from "framer-motion";
+
+import {
+  FaArrowRight,
+  FaBoxOpen,
+  FaCheck,
+  FaGlobe,
+  FaGoogle,
+  FaLock,
+} from "react-icons/fa";
+
 import { useAuth } from "../context/AuthContext";
+
 import { showError, showSuccess, validatePassword } from "../utils/helpers";
-import { FaGoogle } from "react-icons/fa";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -11,34 +22,44 @@ export default function RegisterPage() {
   const [photoURL, setPhotoURL] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [loading, setLoading] = useState(false);
+
   const [passwordErrors, setPasswordErrors] = useState({});
 
   const { register, loginWithGoogle } = useAuth();
+
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = "Register - Import Export Hub";
+    document.title = "Create Account | ImportHub";
   }, []);
 
-  // Validate password when it changes
+  // ======================================================
+  // PASSWORD VALIDATION
+  // ======================================================
+
   const handlePasswordChange = (e) => {
     const pwd = e.target.value;
+
     setPassword(pwd);
 
     if (pwd) {
       const validation = validatePassword(pwd);
+
       setPasswordErrors(validation.errors);
     } else {
       setPasswordErrors({});
     }
   };
 
-  // Handle registration
+  // ======================================================
+  // REGISTER
+  // ======================================================
+
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    // Validation
     if (!name || !email || !password || !confirmPassword) {
       showError("Please fill in all fields");
       return;
@@ -50,6 +71,7 @@ export default function RegisterPage() {
     }
 
     const validation = validatePassword(password);
+
     if (!validation.isValid) {
       showError("Password does not meet requirements");
       return;
@@ -57,8 +79,11 @@ export default function RegisterPage() {
 
     try {
       setLoading(true);
+
       await register(email, password, name, photoURL);
+
       showSuccess("Registration successful!");
+
       navigate("/");
     } catch (error) {
       showError(error.message);
@@ -67,12 +92,18 @@ export default function RegisterPage() {
     }
   };
 
-  // Handle Google Sign-In
+  // ======================================================
+  // GOOGLE REGISTER
+  // ======================================================
+
   const handleGoogleRegister = async () => {
     try {
       setLoading(true);
+
       await loginWithGoogle();
+
       showSuccess("Google registration successful!");
+
       navigate("/");
     } catch (error) {
       showError(error.message);
@@ -82,159 +113,371 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-base-200 py-12 px-4">
-      <div className="card w-full max-w-md bg-base-100 shadow-lg">
-        <div className="card-body">
-          {/* Header */}
-          <h2 className="card-title text-2xl font-bold">Create Your Account</h2>
-          <p className="text-gray-500">Join ImportHub today</p>
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="grid min-h-screen lg:grid-cols-2">
+        {/* ================================================= */}
+        {/* LEFT SIDE */}
+        {/* ================================================= */}
 
-          <form onSubmit={handleRegister} className="space-y-4">
-            {/* Name Field */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Full Name</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Enter your full name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="input input-bordered"
-                required
-              />
-            </div>
+        <section className="relative hidden overflow-hidden border-r border-slate-200 bg-white lg:flex">
+          {/* Glow */}
+          <div className="absolute left-1/2 top-0 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-blue-100 blur-3xl opacity-50"></div>
 
-            {/* Email Field */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Email</span>
-              </label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="input input-bordered"
-                required
-              />
-            </div>
+          <div className="relative flex w-full flex-col justify-between p-14">
+            {/* LOGO */}
+            <Link to="/" className="inline-flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                <FaBoxOpen />
+              </div>
 
-            {/* Photo URL Field */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Photo URL</span>
-              </label>
-              <input
-                type="url"
-                placeholder="https://example.com/photo.jpg"
-                value={photoURL}
-                onChange={(e) => setPhotoURL(e.target.value)}
-                className="input input-bordered"
-              />
-              <label className="label">
-                <span className="label-text-alt">
-                  Optional: Link to your profile picture
-                </span>
-              </label>
-            </div>
+              <div>
+                <h2 className="text-2xl font-black">ImportHub</h2>
 
-            {/* Password Field */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Password</span>
-              </label>
-              <input
-                type="password"
-                placeholder="Create a strong password"
-                value={password}
-                onChange={handlePasswordChange}
-                className="input input-bordered"
-                required
-              />
-              {/* Password Requirements */}
-              {password && (
-                <div className="mt-2 p-2 bg-base-200 rounded text-sm">
-                  <p
-                    className={
-                      passwordErrors.minLength ? "text-error" : "text-success"
-                    }
-                  >
-                    {passwordErrors.minLength ? "✗" : "✓"} At least 6 characters
-                  </p>
-                  <p
-                    className={
-                      passwordErrors.uppercase ? "text-error" : "text-success"
-                    }
-                  >
-                    {passwordErrors.uppercase ? "✗" : "✓"} One uppercase letter
-                  </p>
-                  <p
-                    className={
-                      passwordErrors.lowercase ? "text-error" : "text-success"
-                    }
-                  >
-                    {passwordErrors.lowercase ? "✗" : "✓"} One lowercase letter
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Confirm Password Field */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">
-                  Confirm Password
-                </span>
-              </label>
-              <input
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="input input-bordered"
-                required
-              />
-            </div>
-
-            {/* Register Button */}
-            <button
-              type="submit"
-              className="btn btn-primary w-full"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <span className="loading loading-spinner loading-sm"></span>
-                  Creating account...
-                </>
-              ) : (
-                "Create Account"
-              )}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="divider my-2">OR</div>
-
-          {/* Google Register Button */}
-          <button
-            onClick={handleGoogleRegister}
-            className="btn btn-outline w-full gap-2"
-            disabled={loading}
-          >
-            <FaGoogle /> Sign up with Google
-          </button>
-
-          {/* Login Link */}
-          <p className="text-center text-gray-600">
-            Already have an account?{" "}
-            <Link to="/login" className="link link-primary font-semibold">
-              Login here
+                <p className="text-sm text-slate-500">Global Trade Platform</p>
+              </div>
             </Link>
-          </p>
-        </div>
+
+            {/* CONTENT */}
+            <div className="max-w-xl">
+              <motion.p
+                initial={{
+                  opacity: 0,
+                  y: 10,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                className="mb-5 inline-flex rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
+              >
+                Join the Future of Trade
+              </motion.p>
+
+              <motion.h1
+                initial={{
+                  opacity: 0,
+                  y: 10,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{ delay: 0.1 }}
+                className="text-5xl font-black leading-tight"
+              >
+                Build Your
+                <span className="block text-blue-600">Global Business</span>
+              </motion.h1>
+
+              <motion.p
+                initial={{
+                  opacity: 0,
+                  y: 10,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{ delay: 0.2 }}
+                className="mt-8 text-lg leading-relaxed text-slate-600"
+              >
+                Start selling internationally, connect with trusted buyers, and
+                expand your trade network.
+              </motion.p>
+
+              {/* FEATURES */}
+              <div className="mt-12 space-y-5">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-2xl bg-blue-100 p-3 text-blue-600">
+                    <FaGlobe />
+                  </div>
+
+                  <div>
+                    <h3 className="font-bold">International Reach</h3>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      Reach thousands of buyers across global markets.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="rounded-2xl bg-blue-100 p-3 text-blue-600">
+                    <FaLock />
+                  </div>
+
+                  <div>
+                    <h3 className="font-bold">Safe & Secure</h3>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      Protected authentication and secure transactions.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================= */}
+        {/* RIGHT SIDE */}
+        {/* ================================================= */}
+
+        <section className="flex items-center justify-center px-4 py-14">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-md"
+          >
+            {/* MOBILE LOGO */}
+            <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                <FaBoxOpen />
+              </div>
+
+              <div>
+                <h2 className="text-2xl font-black">ImportHub</h2>
+
+                <p className="text-sm text-slate-500">Global Trade Platform</p>
+              </div>
+            </Link>
+
+            {/* HEADER */}
+            <div>
+              <p className="font-semibold uppercase tracking-[0.2em] text-blue-600">
+                Create Account
+              </p>
+
+              <h1 className="mt-3 text-4xl font-black">Join ImportHub today</h1>
+
+              <p className="mt-4 text-slate-600">
+                Create your account and start trading globally.
+              </p>
+            </div>
+
+            {/* FORM */}
+            <form onSubmit={handleRegister} className="mt-10 space-y-6">
+              {/* NAME */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold">
+                  Full Name
+                </label>
+
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="
+                    w-full rounded-2xl border border-slate-300
+                    bg-white px-5 py-4
+                    outline-none transition
+                    focus:border-blue-500
+                    focus:ring-4 focus:ring-blue-100
+                  "
+                  required
+                />
+              </div>
+
+              {/* EMAIL */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold">
+                  Email Address
+                </label>
+
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="
+                    w-full rounded-2xl border border-slate-300
+                    bg-white px-5 py-4
+                    outline-none transition
+                    focus:border-blue-500
+                    focus:ring-4 focus:ring-blue-100
+                  "
+                  required
+                />
+              </div>
+
+              {/* PHOTO */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold">
+                  Profile Photo URL
+                </label>
+
+                <input
+                  type="url"
+                  placeholder="https://example.com/photo.jpg"
+                  value={photoURL}
+                  onChange={(e) => setPhotoURL(e.target.value)}
+                  className="
+                    w-full rounded-2xl border border-slate-300
+                    bg-white px-5 py-4
+                    outline-none transition
+                    focus:border-blue-500
+                    focus:ring-4 focus:ring-blue-100
+                  "
+                />
+
+                <p className="mt-2 text-sm text-slate-500">
+                  Optional profile image
+                </p>
+              </div>
+
+              {/* PASSWORD */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold">
+                  Password
+                </label>
+
+                <input
+                  type="password"
+                  placeholder="Create a strong password"
+                  value={password}
+                  onChange={handlePasswordChange}
+                  className="
+                    w-full rounded-2xl border border-slate-300
+                    bg-white px-5 py-4
+                    outline-none transition
+                    focus:border-blue-500
+                    focus:ring-4 focus:ring-blue-100
+                  "
+                  required
+                />
+
+                {/* PASSWORD RULES */}
+                {password && (
+                  <div className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-100 p-5">
+                    <div
+                      className={`flex items-center gap-3 text-sm ${
+                        passwordErrors.minLength
+                          ? "text-red-500"
+                          : "text-emerald-600"
+                      }`}
+                    >
+                      <FaCheck />
+                      Minimum 6 characters
+                    </div>
+
+                    <div
+                      className={`flex items-center gap-3 text-sm ${
+                        passwordErrors.uppercase
+                          ? "text-red-500"
+                          : "text-emerald-600"
+                      }`}
+                    >
+                      <FaCheck />
+                      One uppercase letter
+                    </div>
+
+                    <div
+                      className={`flex items-center gap-3 text-sm ${
+                        passwordErrors.lowercase
+                          ? "text-red-500"
+                          : "text-emerald-600"
+                      }`}
+                    >
+                      <FaCheck />
+                      One lowercase letter
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* CONFIRM PASSWORD */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold">
+                  Confirm Password
+                </label>
+
+                <input
+                  type="password"
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="
+                    w-full rounded-2xl border border-slate-300
+                    bg-white px-5 py-4
+                    outline-none transition
+                    focus:border-blue-500
+                    focus:ring-4 focus:ring-blue-100
+                  "
+                  required
+                />
+              </div>
+
+              {/* SUBMIT */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="
+                  flex w-full items-center justify-center gap-2
+                  rounded-2xl bg-slate-900
+                  px-6 py-4
+                  font-semibold text-white
+                  transition hover:bg-slate-800
+                  disabled:cursor-not-allowed
+                  disabled:opacity-70
+                "
+              >
+                {loading ? (
+                  <>
+                    <span className="loading loading-spinner loading-sm"></span>
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    Create Account
+                    <FaArrowRight />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* DIVIDER */}
+            <div className="relative my-8">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-200"></div>
+              </div>
+
+              <div className="relative flex justify-center">
+                <span className="bg-slate-50 px-4 text-sm text-slate-500">
+                  Or continue with
+                </span>
+              </div>
+            </div>
+
+            {/* GOOGLE */}
+            <button
+              onClick={handleGoogleRegister}
+              disabled={loading}
+              className="
+                flex w-full items-center justify-center gap-3
+                rounded-2xl border border-slate-300
+                bg-white px-6 py-4
+                font-semibold text-slate-700
+                transition hover:bg-slate-100
+              "
+            >
+              <FaGoogle className="text-lg" />
+              Sign up with Google
+            </button>
+
+            {/* FOOTER */}
+            <p className="mt-10 text-center text-slate-600">
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="font-semibold text-blue-600 hover:text-blue-700"
+              >
+                Sign In
+              </Link>
+            </p>
+          </motion.div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

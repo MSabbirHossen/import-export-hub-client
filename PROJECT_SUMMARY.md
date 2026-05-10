@@ -567,14 +567,14 @@ This project is **ready to deploy** and serves as an excellent portfolio piece f
 Recommended meaningful commits:
 
 ```
-1. feat: initialize project structure and dependencies
-2. feat: setup Firebase authentication
+<!-- 1. feat: initialize project structure and dependencies -->
+<!-- 2. feat: setup Firebase authentication -->
 3. feat: create authentication pages (login, register)
 4. feat: implement product management features
 5. feat: add product search functionality
 6. feat: create import system
 7. feat: implement protected routes
-8. feat: add dark mode theme toggle
+<!-- 8. feat: add dark mode theme toggle -->
 9. feat: create responsive header and footer
 10. feat: implement product details page
 11. feat: add form validation and error handling

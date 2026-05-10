@@ -165,11 +165,6 @@ export default function LoginPage() {
                 </div>
               </div>
             </div>
-
-            {/* Footer */}
-            <p className="text-sm text-slate-400">
-              © 2026 ImportHub. All rights reserved.
-            </p>
           </div>
         </section>
 

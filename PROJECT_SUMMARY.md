@@ -569,7 +569,7 @@ Recommended meaningful commits:
 ```
 
 
-3. feat: create authentication pages (login, register)
+
 4. feat: implement product management features
 5. feat: add product search functionality
 6. feat: create import system

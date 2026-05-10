@@ -1,25 +1,59 @@
-// My Imports page - shows products imported by current user
 import React, { useEffect, useState } from "react";
+
 import { Link } from "react-router";
+
+import { motion } from "framer-motion";
+
+import {
+  FaBoxOpen,
+  FaStar,
+  FaTrash,
+  FaArrowRight,
+} from "react-icons/fa";
+
 import { useAuth } from "../context/AuthContext";
+
 import { useImports } from "../hooks/useImports";
-import { showSuccess, showError } from "../utils/helpers";
-import { FaStar, FaTrash } from "react-icons/fa";
+
+import {
+  showSuccess,
+  showError,
+} from "../utils/helpers";
+
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
 
 export default function MyImportsPage() {
   const { user } = useAuth();
-  const { imports, fetchUserImports, removeImport, loading } = useImports();
-  const [loadingImports, setLoadingImports] = useState(true);
+
+  const {
+    imports,
+    fetchUserImports,
+    removeImport,
+    loading,
+  } = useImports();
+
+  const [loadingImports, setLoadingImports] =
+    useState(true);
+
+  // =========================================
+  // PAGE TITLE
+  // =========================================
 
   useEffect(() => {
-    document.title = "My Imports - Import Export Hub";
+    document.title =
+      "My Imports | ImportHub";
+
     loadImports();
   }, []);
+
+  // =========================================
+  // LOAD IMPORTS
+  // =========================================
 
   const loadImports = async () => {
     try {
       setLoadingImports(true);
+
       if (user?.uid) {
         await fetchUserImports(user.uid);
       }
@@ -30,125 +64,250 @@ export default function MyImportsPage() {
     }
   };
 
-  // Remove import
-  const handleRemove = async (importId) => {
-    if (window.confirm("Are you sure you want to remove this import?")) {
-      try {
-        await removeImport(importId);
-        showSuccess("Import removed successfully");
-      } catch (error) {
-        showError("Failed to remove import: " + error.message);
-      }
+  // =========================================
+  // REMOVE IMPORT
+  // =========================================
+
+  const handleRemove = async (id) => {
+    const ok = window.confirm(
+      "Remove this import?"
+    );
+
+    if (!ok) return;
+
+    try {
+      await removeImport(id);
+
+      showSuccess(
+        "Import removed successfully"
+      );
+    } catch (error) {
+      showError(error.message);
     }
   };
 
+  // =========================================
+  // LOADING
+  // =========================================
+
   if (loadingImports) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
-      </div>
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+        <span className="loading loading-spinner loading-lg text-blue-600"></span>
+      </main>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      {/* Header */}
-      <div className="mb-10">
-        <h1 className="text-4xl font-bold mb-2">My Imports</h1>
-        <p className="text-gray-600">View and manage your imported products</p>
-      </div>
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      {/* ===================================== */}
+      {/* HEADER */}
+      {/* ===================================== */}
 
-      {/* Imports Grid */}
-      {imports.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {imports.map((importItem) => (
-            <div key={importItem.id} className="card bg-base-100 shadow-md">
-              {/* Product Image */}
-              <figure className="h-48 overflow-hidden bg-gray-200">
-                <img
-                  src={importItem.productData?.image || DEFAULT_PRODUCT_IMAGE}
-                  alt={importItem.productData?.name}
-                  className="w-full h-full object-cover"
-                />
-              </figure>
+      <section className="border-b border-slate-200 bg-white">
+        <div className="container mx-auto px-4 py-16">
+          <div className="max-w-3xl">
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 10,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+            >
+              <p className="mb-4 inline-flex rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+                Import Tracking Dashboard
+              </p>
 
-              {/* Card Body */}
-              <div className="card-body p-4">
-                {/* Product Name */}
-                <h2 className="card-title text-lg line-clamp-2">
-                  {importItem.productData?.name}
-                </h2>
+              <h1 className="text-5xl font-black leading-tight">
+                My Import
+                <span className="block text-blue-600">
+                  History
+                </span>
+              </h1>
 
-                {/* Origin and Rating */}
-                <div className="flex justify-between items-center text-sm mb-2">
-                  <span className="badge badge-outline">
-                    {importItem.productData?.originCountry}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <FaStar className="text-yellow-400" />
-                    <span>{importItem.productData?.rating || 0}</span>
+              <p className="mt-6 text-lg text-slate-600">
+                Track all products you’ve
+                imported, monitor costs, and
+                manage your global purchases.
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================== */}
+      {/* IMPORTS GRID */}
+      {/* ===================================== */}
+
+      <section className="container mx-auto px-4 py-16">
+        {imports.length > 0 ? (
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {imports.map((item) => (
+              <motion.div
+                key={item.id}
+                whileHover={{ y: -5 }}
+                className="
+                  overflow-hidden rounded-[2rem]
+                  border border-slate-200 bg-white
+                  transition hover:shadow-2xl
+                "
+              >
+                {/* IMAGE */}
+                <div className="h-64 overflow-hidden bg-slate-100">
+                  <img
+                    src={
+                      item.productData?.image ||
+                      DEFAULT_PRODUCT_IMAGE
+                    }
+                    alt={
+                      item.productData?.name
+                    }
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* BODY */}
+                <div className="flex h-[420px] flex-col p-6">
+                  {/* TITLE */}
+                  <h2 className="line-clamp-2 text-2xl font-black">
+                    {
+                      item.productData?.name
+                    }
+                  </h2>
+
+                  {/* META */}
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+                      {
+                        item.productData
+                          ?.originCountry
+                      }
+                    </span>
+
+                    <div className="flex items-center gap-1 rounded-full bg-yellow-50 px-3 py-2 text-sm font-semibold text-yellow-700">
+                      <FaStar />
+                      {item.productData
+                        ?.rating || 0}
+                    </div>
+                  </div>
+
+                  {/* PRICE */}
+                  <div className="mt-6">
+                    <p className="text-sm text-slate-500">
+                      Unit Price
+                    </p>
+
+                    <h3 className="text-2xl font-black text-blue-600">
+                      $
+                      {item.productData?.price?.toFixed(
+                        2
+                      )}
+                    </h3>
+                  </div>
+
+                  {/* QUANTITY */}
+                  <div className="mt-4 flex items-center justify-between rounded-2xl bg-slate-100 p-4">
+                    <span className="text-sm font-medium text-slate-600">
+                      Quantity
+                    </span>
+
+                    <span className="font-bold">
+                      {item.quantity}
+                    </span>
+                  </div>
+
+                  {/* TOTAL */}
+                  <div className="mt-4 rounded-2xl border border-slate-200 p-4">
+                    <p className="text-sm text-slate-500">
+                      Total Cost
+                    </p>
+
+                    <p className="text-xl font-black">
+                      $
+                      {(
+                        (item.productData
+                          ?.price || 0) *
+                        item.quantity
+                      ).toFixed(2)}
+                    </p>
+                  </div>
+
+                  {/* DATE */}
+                  <p className="mt-4 text-xs text-slate-500">
+                    Imported on{" "}
+                    {new Date(
+                      item.createdAt?.toDate?.() ||
+                        new Date()
+                    ).toLocaleDateString()}
+                  </p>
+
+                  {/* ACTIONS */}
+                  <div className="mt-auto flex gap-3 pt-6">
+                    <Link
+                      to={`/product/${item.productId}`}
+                      className="
+                        flex-1 rounded-2xl
+                        bg-slate-900 px-5 py-3
+                        text-center font-semibold text-white
+                        transition hover:bg-slate-800
+                      "
+                    >
+                      View Product
+                    </Link>
+
+                    <button
+                      onClick={() =>
+                        handleRemove(item.id)
+                      }
+                      disabled={loading}
+                      className="
+                        rounded-2xl border border-red-200
+                        px-5 py-3 font-semibold text-red-600
+                        transition hover:bg-red-50
+                      "
+                    >
+                      <FaTrash />
+                    </button>
                   </div>
                 </div>
-
-                {/* Price and Quantity */}
-                <div className="flex justify-between items-center mb-4">
-                  <span className="text-lg font-bold text-primary">
-                    ${importItem.productData?.price?.toFixed(2)}
-                  </span>
-                  <span className="badge badge-success">
-                    Qty: {importItem.quantity}
-                  </span>
-                </div>
-
-                {/* Total Price */}
-                <div className="bg-base-200 p-2 rounded mb-4">
-                  <p className="text-sm text-gray-600">Total</p>
-                  <p className="text-lg font-bold">
-                    $
-                    {(
-                      (importItem.productData?.price || 0) * importItem.quantity
-                    ).toFixed(2)}
-                  </p>
-                </div>
-
-                {/* Imported Date */}
-                <p className="text-xs text-gray-500 mb-4">
-                  Imported on{" "}
-                  {new Date(
-                    importItem.createdAt?.toDate?.() || new Date(),
-                  ).toLocaleDateString()}
-                </p>
-
-                {/* Actions */}
-                <div className="card-actions gap-2">
-                  <Link
-                    to={`/product/${importItem.productId}`}
-                    className="btn btn-sm btn-outline btn-primary flex-1"
-                  >
-                    View Product
-                  </Link>
-                  <button
-                    onClick={() => handleRemove(importItem.id)}
-                    className="btn btn-sm btn-outline btn-error gap-1"
-                    disabled={loading}
-                  >
-                    <FaTrash /> Remove
-                  </button>
-                </div>
-              </div>
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          /* EMPTY STATE */
+          <div className="flex flex-col items-center justify-center rounded-[2rem] border border-slate-200 bg-white px-6 py-24 text-center">
+            <div className="rounded-3xl bg-slate-100 p-6">
+              <FaBoxOpen className="text-5xl text-slate-400" />
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-lg mb-4">
-            You haven't imported any products yet
-          </p>
-          <Link to="/products" className="btn btn-primary">
-            Start Importing Products
-          </Link>
-        </div>
-      )}
-    </div>
+
+            <h2 className="mt-8 text-3xl font-black">
+              No Imports Yet
+            </h2>
+
+            <p className="mt-4 max-w-md text-slate-500">
+              Start importing products from
+              global sellers and track your
+              purchases here.
+            </p>
+
+            <Link
+              to="/products"
+              className="
+                mt-8 inline-flex items-center gap-2
+                rounded-2xl bg-slate-900 px-6 py-4
+                font-semibold text-white
+                transition hover:bg-slate-800
+              "
+            >
+              Browse Products
+              <FaArrowRight />
+            </Link>
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

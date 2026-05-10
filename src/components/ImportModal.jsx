@@ -1,145 +1,230 @@
-// ImportModal component - modal for importing products with quantity selection
 import React, { useState, useEffect } from "react";
+
 import { useImports } from "../hooks/useImports";
+
 import { useProducts } from "../hooks/useProducts";
+
 import { useAuth } from "../context/AuthContext";
+
 import { showSuccess, showError } from "../utils/helpers";
 
-export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
+export default function ImportModal({
+  product,
+  isOpen,
+  onClose,
+  onSuccess,
+}) {
   const { user } = useAuth();
-  const { addImport } = useImports();
-  const { updateAvailableQuantity } = useProducts();
-  const [quantity, setQuantity] = useState(1);
-  const [loading, setLoading] = useState(false);
 
-  // Reset quantity when modal opens/closes
+  const { addImport } = useImports();
+
+  const { updateAvailableQuantity } =
+    useProducts();
+
+  const [quantity, setQuantity] =
+    useState(1);
+
+  const [loading, setLoading] =
+    useState(false);
+
+  // =====================================
+  // RESET ON OPEN
+  // =====================================
+
   useEffect(() => {
-    if (isOpen) {
-      setQuantity(1);
-    }
+    if (isOpen) setQuantity(1);
   }, [isOpen]);
 
-  // Handle quantity change
-  const handleQuantityChange = (e) => {
-    const value = parseInt(e.target.value) || 1;
-    // Prevent quantity from exceeding available
-    if (value > (product?.availableQuantity || 0)) {
-      setQuantity(product?.availableQuantity || 0);
-    } else if (value < 1) {
-      setQuantity(1);
-    } else {
-      setQuantity(value);
-    }
+  // =====================================
+  // HANDLE QUANTITY
+  // =====================================
+
+  const handleQty = (e) => {
+    let val = parseInt(e.target.value) || 1;
+
+    const max =
+      product?.availableQuantity || 0;
+
+    if (val > max) val = max;
+
+    if (val < 1) val = 1;
+
+    setQuantity(val);
   };
 
-  // Handle import submission
+  // =====================================
+  // IMPORT ACTION
+  // =====================================
+
   const handleImport = async (e) => {
     e.preventDefault();
 
-    // Validate
     if (!user) {
-      showError("Please login to import products");
+      showError("Login required");
       return;
     }
 
-    if (quantity > (product?.availableQuantity || 0)) {
-      showError(
-        `Cannot import more than ${product?.availableQuantity || 0} items`,
-      );
+    if (
+      quantity >
+      (product?.availableQuantity || 0)
+    ) {
+      showError("Invalid quantity");
       return;
     }
 
     try {
       setLoading(true);
 
-      // Add to imports collection
-      await addImport(user.uid, product.id, product, quantity);
+      await addImport(
+        user.uid,
+        product.id,
+        product,
+        quantity
+      );
 
-      // Update available quantity in products
-      await updateAvailableQuantity(product.id, quantity);
+      await updateAvailableQuantity(
+        product.id,
+        quantity
+      );
 
-      showSuccess(`Successfully imported ${quantity} item(s)`);
-      setQuantity(1);
+      showSuccess("Import successful");
+
       onClose();
-      if (onSuccess) onSuccess();
-    } catch (error) {
-      showError("Failed to import product: " + error.message);
+
+      onSuccess?.();
+    } catch (err) {
+      showError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
+  // =====================================
+  // HIDE MODAL
+  // =====================================
+
   if (!isOpen || !product) return null;
 
-  return (
-    <dialog className="modal modal-open">
-      <div className="modal-box w-11/12 max-w-sm">
-        <h3 className="font-bold text-lg">{product.name}</h3>
+  const total =
+    (product.price || 0) * quantity;
 
-        <form onSubmit={handleImport} className="py-4">
-          {/* Quantity Input */}
-          <div className="form-control mb-4">
-            <label className="label">
-              <span className="label-text">Quantity to Import</span>
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+      {/* MODAL CARD */}
+      <div className="w-full max-w-md rounded-3xl bg-white shadow-2xl">
+        {/* HEADER */}
+        <div className="border-b border-slate-200 p-6">
+          <h2 className="text-xl font-black">
+            Import Product
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Confirm quantity and proceed with
+            import
+          </p>
+        </div>
+
+        {/* BODY */}
+        <form
+          onSubmit={handleImport}
+          className="space-y-6 p-6"
+        >
+          {/* PRODUCT INFO */}
+          <div className="rounded-2xl bg-slate-50 p-4">
+            <p className="text-sm text-slate-500">
+              Product
+            </p>
+
+            <p className="font-bold">
+              {product.name}
+            </p>
+
+            <p className="mt-1 text-sm text-slate-500">
+              ${product.price?.toFixed(2)} per
+              unit
+            </p>
+          </div>
+
+          {/* QUANTITY */}
+          <div>
+            <label className="text-sm font-semibold text-slate-700">
+              Quantity
             </label>
+
             <input
               type="number"
               min="1"
-              max={product.availableQuantity || 0}
+              max={
+                product.availableQuantity
+              }
               value={quantity}
-              onChange={handleQuantityChange}
-              className="input input-bordered"
-              required
+              onChange={handleQty}
+              className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
             />
-            <label className="label">
-              <span className="label-text-alt">
-                Available: {product.availableQuantity || 0}
-              </span>
-            </label>
+
+            <p className="mt-2 text-xs text-slate-500">
+              Available:{" "}
+              {product.availableQuantity}
+            </p>
           </div>
 
-          {/* Total Price */}
-          <div className="bg-base-200 p-3 rounded-lg mb-4">
-            <div className="flex justify-between items-center">
-              <span className="font-semibold">Total:</span>
-              <span className="text-lg font-bold text-primary">
-                ${((product.price || 0) * quantity).toFixed(2)}
+          {/* SUMMARY */}
+          <div className="rounded-2xl border border-slate-200 p-4">
+            <p className="text-sm text-slate-500">
+              Order Summary
+            </p>
+
+            <div className="mt-3 flex justify-between text-sm">
+              <span>Subtotal</span>
+              <span>
+                $
+                {(
+                  product.price || 0
+                ).toFixed(2)}
+              </span>
+            </div>
+
+            <div className="mt-2 flex justify-between text-sm">
+              <span>Quantity</span>
+              <span>{quantity}</span>
+            </div>
+
+            <div className="mt-4 border-t pt-3 flex justify-between text-lg font-black">
+              <span>Total</span>
+              <span className="text-blue-600">
+                ${total.toFixed(2)}
               </span>
             </div>
           </div>
 
-          {/* Submit Button */}
-          <div className="modal-action">
+          {/* ACTIONS */}
+          <div className="flex gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="btn"
+              className="flex-1 rounded-2xl border border-slate-200 py-3 font-semibold text-slate-600 hover:bg-slate-100"
               disabled={loading}
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              className="btn btn-primary"
-              disabled={loading || quantity > (product.availableQuantity || 0)}
+              disabled={
+                loading ||
+                quantity >
+                  (product.availableQuantity ||
+                    0)
+              }
+              className="flex-1 rounded-2xl bg-slate-900 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
             >
-              {loading ? (
-                <>
-                  <span className="loading loading-spinner loading-sm"></span>
-                  Importing...
-                </>
-              ) : (
-                "Confirm Import"
-              )}
+              {loading
+                ? "Processing..."
+                : "Confirm Import"}
             </button>
           </div>
         </form>
       </div>
-
-      {/* Modal Close on Outside Click */}
-      <form method="dialog" className="modal-backdrop">
-        <button onClick={onClose}>close</button>
-      </form>
-    </dialog>
+    </div>
   );
 }

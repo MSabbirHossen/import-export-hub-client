@@ -1,27 +1,26 @@
-// Home page - displays banner, latest products, and promotional sections
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { motion } from "framer-motion";
 import { useProducts } from "../hooks/useProducts";
 import ProductCard from "../components/ProductCard";
 import Marquee from "react-fast-marquee";
-import { FaGlobe, FaShippingFast, FaLock } from "react-icons/fa";
+import { FaGlobe, FaShippingFast, FaLock, FaArrowRight } from "react-icons/fa";
 
 export default function HomePage() {
   const { fetchLatestProducts } = useProducts();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Set dynamic page title
-    document.title = "Home - Import Export Hub";
+    document.title = "Home | ImportHub";
 
-    // Load latest products
     const loadProducts = async () => {
       try {
         const data = await fetchLatestProducts();
         setProducts(data || []);
       } catch (error) {
-        console.error("Error loading products:", error);
+        console.error(error);
       } finally {
         setLoading(false);
       }
@@ -31,136 +30,185 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div>
-      {/* Hero Banner Section */}
-      <section className="hero bg-gradient-to-r from-blue-500 to-purple-600 text-white py-20">
-        <div className="hero-content text-center">
-          <div className="max-w-2xl">
-            <h1 className="text-5xl font-bold mb-4">
-              🚢 Global Import & Export Marketplace
-            </h1>
-            <p className="text-lg mb-8">
-              Connect with sellers and buyers worldwide. Browse millions of
-              products or start exporting today.
-            </p>
-            <div className="flex gap-4 justify-center">
-              <Link to="/products" className="btn btn-lg btn-white">
-                Browse Products
+    <div className="bg-slate-50 text-slate-900">
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden">
+        <div className="container mx-auto px-4 py-24 lg:py-32">
+          <div className="max-w-4xl">
+            <motion.span
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-block mb-5 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700"
+            >
+              Trusted Global Trading Platform
+            </motion.span>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-5xl md:text-6xl font-black leading-tight"
+            >
+              Modern Import & Export
+              <span className="text-blue-600"> Marketplace</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="mt-6 max-w-2xl text-lg text-slate-600 leading-relaxed"
+            >
+              Connect with verified buyers and suppliers worldwide. Discover
+              products, grow your export business, and trade securely.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="mt-10 flex flex-wrap gap-4"
+            >
+              <Link
+                to="/products"
+                className="btn rounded-xl border-0 bg-slate-900 px-8 text-white hover:bg-slate-800"
+              >
+                Explore Products
               </Link>
+
               <Link
                 to="/add-export"
-                className="btn btn-lg btn-outline btn-white"
+                className="btn rounded-xl border border-slate-300 bg-white px-8 text-slate-900 hover:bg-slate-100"
               >
-                Start Exporting
+                Become a Seller
               </Link>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Marquee Section - scrolling text */}
-      <section className="bg-yellow-100 py-3 my-8">
-        <Marquee gradient={false} speed={50}>
-          <div className="flex items-center gap-8 text-sm font-semibold">
-            <span>✨ New products added daily</span>
-            <span>🎯 Trusted by 10,000+ traders</span>
-            <span>🌍 Available in 50+ countries</span>
-            <span>💯 100% secure transactions</span>
-            <span>✨ New products added daily</span>
+      {/* TRUST MARQUEE */}
+      <section className="border-y border-slate-200 bg-white py-4">
+        <Marquee gradient={false} speed={40}>
+          <div className="flex gap-12 text-sm font-medium text-slate-600">
+            <span>🌍 Active in 50+ Countries</span>
+            <span>🚢 Fast International Shipping</span>
+            <span>🔒 Secure Transactions</span>
+            <span>📦 Thousands of Products</span>
+            <span>⭐ Trusted by Global Traders</span>
           </div>
         </Marquee>
       </section>
 
-      {/* Latest Products Section */}
-      <section className="container mx-auto px-4 py-12">
-        <div className="mb-10">
-          <h2 className="text-4xl font-bold mb-2">Latest Products</h2>
-          <p className="text-gray-600">
-            Discover the newest products from around the world
-          </p>
+      {/* PRODUCTS */}
+      <section className="container mx-auto px-4 py-24">
+        <div className="mb-14 flex items-end justify-between">
+          <div>
+            <p className="mb-2 font-semibold uppercase tracking-widest text-blue-600">
+              Latest Collection
+            </p>
+
+            <h2 className="text-4xl font-black">Newly Added Products</h2>
+
+            <p className="mt-3 text-slate-600">
+              Explore trending products from global suppliers.
+            </p>
+          </div>
+
+          <Link
+            to="/products"
+            className="hidden items-center gap-2 font-semibold text-blue-600 md:flex"
+          >
+            View All
+            <FaArrowRight />
+          </Link>
         </div>
 
         {loading ? (
-          <div className="flex justify-center items-center py-12">
-            <span className="loading loading-spinner loading-lg"></span>
-          </div>
-        ) : products.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+          <div className="flex justify-center py-20">
+            <span className="loading loading-spinner loading-lg text-blue-600"></span>
           </div>
         ) : (
-          <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No products available yet</p>
-            <p className="text-gray-400">Check back soon for new products!</p>
-          </div>
-        )}
+          <>
+            {products.length > 0 ? (
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {products.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-slate-200 bg-white p-16 text-center">
+                <h3 className="text-2xl font-bold">No Products Found</h3>
 
-        {products.length > 0 && (
-          <div className="flex justify-center mt-8">
-            <Link to="/products" className="btn btn-lg btn-outline">
-              View All Products
-            </Link>
-          </div>
+                <p className="mt-3 text-slate-500">
+                  Products will appear here soon.
+                </p>
+              </div>
+            )}
+          </>
         )}
       </section>
 
-      {/* Features Section */}
-      <section className="bg-base-200 py-12 my-12">
+      {/* FEATURES */}
+      <section className="bg-white py-24">
         <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-center mb-10">
-            Why Choose ImportHub?
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Feature 1 */}
-            <div className="card bg-base-100 shadow-md">
-              <div className="card-body text-center">
-                <FaGlobe size={40} className="mx-auto mb-4 text-primary" />
-                <h3 className="card-title justify-center">Global Network</h3>
-                <p>
-                  Access to suppliers and buyers from 50+ countries worldwide
-                </p>
-              </div>
+          <div className="mb-16 text-center">
+            <p className="font-semibold uppercase tracking-widest text-blue-600">
+              Why Choose Us
+            </p>
+
+            <h2 className="mt-3 text-4xl font-black">Built for Modern Trade</h2>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-3">
+            {/* CARD */}
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-10 transition hover:-translate-y-1 hover:shadow-xl">
+              <FaGlobe className="mb-6 text-4xl text-blue-600" />
+
+              <h3 className="mb-3 text-2xl font-bold">Global Network</h3>
+
+              <p className="leading-relaxed text-slate-600">
+                Connect with trusted suppliers and buyers across the world.
+              </p>
             </div>
 
-            {/* Feature 2 */}
-            <div className="card bg-base-100 shadow-md">
-              <div className="card-body text-center">
-                <FaShippingFast
-                  size={40}
-                  className="mx-auto mb-4 text-success"
-                />
-                <h3 className="card-title justify-center">Fast Shipping</h3>
-                <p>
-                  Quick and reliable shipping options to ensure timely delivery
-                </p>
-              </div>
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-10 transition hover:-translate-y-1 hover:shadow-xl">
+              <FaShippingFast className="mb-6 text-4xl text-blue-600" />
+
+              <h3 className="mb-3 text-2xl font-bold">Fast Shipping</h3>
+
+              <p className="leading-relaxed text-slate-600">
+                Reliable shipping and logistics support for smooth delivery.
+              </p>
             </div>
 
-            {/* Feature 3 */}
-            <div className="card bg-base-100 shadow-md">
-              <div className="card-body text-center">
-                <FaLock size={40} className="mx-auto mb-4 text-info" />
-                <h3 className="card-title justify-center">Secure Trading</h3>
-                <p>
-                  Safe and secure transactions with buyer and seller protection
-                </p>
-              </div>
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-10 transition hover:-translate-y-1 hover:shadow-xl">
+              <FaLock className="mb-6 text-4xl text-blue-600" />
+
+              <h3 className="mb-3 text-2xl font-bold">Secure Payments</h3>
+
+              <p className="leading-relaxed text-slate-600">
+                Protected transactions for both buyers and sellers.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-gradient-to-r from-purple-600 to-blue-500 text-white py-12 my-12">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Start Exporting?</h2>
-          <p className="mb-6 text-lg">
-            Add your first product to our marketplace in just a few minutes
+      {/* CTA */}
+      <section className="container mx-auto px-4 py-24">
+        <div className="rounded-[2rem] bg-slate-900 px-8 py-20 text-center text-white">
+          <h2 className="text-4xl font-black">Start Selling Internationally</h2>
+
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-300">
+            Join thousands of exporters growing their business globally.
           </p>
-          <Link to="/add-export" className="btn btn-lg btn-white">
-            Add Your First Export
+
+          <Link
+            to="/add-export"
+            className="btn mt-8 rounded-xl border-0 bg-blue-600 px-8 text-white hover:bg-blue-700"
+          >
+            Add Your Product
           </Link>
         </div>
       </section>

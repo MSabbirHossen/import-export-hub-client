@@ -1,54 +1,97 @@
-// ProductCard component - displays a product in a grid card format
 import React from "react";
+
 import { Link } from "react-router";
+
 import { FaStar } from "react-icons/fa";
+
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
 
 export default function ProductCard({ product }) {
   return (
-    <div className="card bg-base-100 shadow-md hover:shadow-lg transition-shadow">
-      {/* Product Image */}
-      <figure className="h-48 overflow-hidden bg-gray-200">
+    <div
+      className="
+        group overflow-hidden rounded-[2rem]
+        border border-slate-200 bg-white
+        transition-all duration-300
+        hover:-translate-y-2 hover:shadow-2xl
+      "
+    >
+      {/* IMAGE */}
+      <div className="relative h-56 overflow-hidden bg-slate-100">
         <img
-          src={product.image || DEFAULT_PRODUCT_IMAGE}
+          src={
+            product.image ||
+            DEFAULT_PRODUCT_IMAGE
+          }
           alt={product.name}
-          className="w-full h-full object-cover hover:scale-105 transition-transform"
+          className="
+            h-full w-full object-cover
+            transition-transform duration-500
+            group-hover:scale-110
+          "
         />
-      </figure>
 
-      {/* Card Body */}
-      <div className="card-body p-4">
-        {/* Product Name */}
-        <h2 className="card-title text-lg line-clamp-2">{product.name}</h2>
+        {/* STOCK BADGE */}
+        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
+          Stock:{" "}
+          {product.availableQuantity || 0}
+        </span>
+      </div>
 
-        {/* Origin Country and Rating */}
-        <div className="flex justify-between items-center text-sm">
-          <span className="badge badge-outline">{product.originCountry}</span>
-          <div className="flex items-center gap-1">
+      {/* CONTENT */}
+      <div className="flex flex-col gap-4 p-5">
+        {/* TITLE */}
+        <h2 className="line-clamp-2 text-lg font-black leading-snug">
+          {product.name}
+        </h2>
+
+        {/* META */}
+        <div className="flex items-center justify-between">
+          {/* COUNTRY */}
+          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            {product.originCountry}
+          </span>
+
+          {/* RATING */}
+          <div className="flex items-center gap-1 text-sm font-semibold text-slate-700">
             <FaStar className="text-yellow-400" />
-            <span className="font-semibold">{product.rating || 0}</span>
+            {product.rating || 0}
           </div>
         </div>
 
-        {/* Price and Quantity */}
-        <div className="flex justify-between items-center my-2">
-          <span className="text-lg font-bold text-primary">
-            ${product.price?.toFixed(2) || "0.00"}
-          </span>
-          <span className="text-xs bg-info text-info-content px-2 py-1 rounded">
-            Stock: {product.availableQuantity || 0}
-          </span>
+        {/* PRICE SECTION */}
+        <div className="flex items-end justify-between rounded-2xl bg-slate-50 p-3">
+          <div>
+            <p className="text-xs text-slate-500">
+              Price
+            </p>
+
+            <p className="text-xl font-black text-blue-600">
+              $
+              {product.price?.toFixed(2) ||
+                "0.00"}
+            </p>
+          </div>
+
+          {/* SMALL INFO */}
+          <div className="text-right text-xs text-slate-500">
+            <p>Global Trade</p>
+            <p>Available Now</p>
+          </div>
         </div>
 
-        {/* See Details Button */}
-        <div className="card-actions justify-end mt-4">
-          <Link
-            to={`/product/${product.id}`}
-            className="btn btn-sm btn-primary w-full"
-          >
-            See Details
-          </Link>
-        </div>
+        {/* CTA */}
+        <Link
+          to={`/product/${product.id}`}
+          className="
+            mt-2 w-full rounded-2xl
+            bg-slate-900 py-3 text-center
+            font-semibold text-white
+            transition hover:bg-slate-800
+          "
+        >
+          View Details
+        </Link>
       </div>
     </div>
   );

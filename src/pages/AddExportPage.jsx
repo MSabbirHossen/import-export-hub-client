@@ -1,44 +1,64 @@
-// Add Export page - form to create and add new products
 import React, { useEffect, useState } from "react";
+
 import { useNavigate } from "react-router";
+
+import { motion } from "framer-motion";
+
 import { useAuth } from "../context/AuthContext";
+
 import { useProducts } from "../hooks/useProducts";
+
 import { COUNTRIES } from "../utils/constants";
-import { showSuccess, showError } from "../utils/helpers";
+
+import {
+  showSuccess,
+  showError,
+} from "../utils/helpers";
 
 export default function AddExportPage() {
   const { user } = useAuth();
-  const { addProduct, loading } = useProducts();
+
+  const { addProduct, loading } =
+    useProducts();
+
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    image: "",
-    price: "",
-    originCountry: "",
-    rating: "5",
-    availableQuantity: "",
-    description: "",
-  });
+  const [formData, setFormData] =
+    useState({
+      name: "",
+      image: "",
+      price: "",
+      originCountry: "",
+      rating: "5",
+      availableQuantity: "",
+      description: "",
+    });
 
   useEffect(() => {
-    document.title = "Add Export - Import Export Hub";
+    document.title =
+      "Add Export | ImportHub";
   }, []);
 
-  // Handle form field change
+  // =========================================
+  // HANDLE CHANGE
+  // =========================================
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  // Handle form submission
+  // =========================================
+  // SUBMIT
+  // =========================================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validation
     if (
       !formData.name ||
       !formData.image ||
@@ -46,137 +66,217 @@ export default function AddExportPage() {
       !formData.originCountry ||
       !formData.availableQuantity
     ) {
-      showError("Please fill in all required fields");
+      showError(
+        "Please fill all required fields"
+      );
       return;
     }
 
     try {
-      // Add product to database
-      const newProduct = await addProduct(
+      await addProduct(
         {
           name: formData.name,
           image: formData.image,
-          price: parseFloat(formData.price),
-          originCountry: formData.originCountry,
-          rating: parseFloat(formData.rating),
-          availableQuantity: parseInt(formData.availableQuantity),
-          description: formData.description,
+          price: parseFloat(
+            formData.price
+          ),
+          originCountry:
+            formData.originCountry,
+          rating: parseFloat(
+            formData.rating
+          ),
+          availableQuantity: parseInt(
+            formData.availableQuantity
+          ),
+          description:
+            formData.description,
         },
-        user.uid,
+        user.uid
       );
 
-      showSuccess("Product added successfully!");
+      showSuccess(
+        "Product added successfully!"
+      );
+
       navigate("/my-exports");
     } catch (error) {
-      showError("Failed to add product: " + error.message);
+      showError(error.message);
     }
   };
 
+  // =========================================
+  // UI
+  // =========================================
+
   return (
-    <div className="container mx-auto px-4 py-12">
-      {/* Header */}
-      <div className="mb-10 max-w-2xl">
-        <h1 className="text-4xl font-bold mb-2">Add Your Export</h1>
-        <p className="text-gray-600">
-          Fill in the details below to add a new product to the marketplace
-        </p>
-      </div>
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="container mx-auto grid grid-cols-1 gap-10 px-4 py-16 lg:grid-cols-2 lg:items-start">
+        {/* ===================================== */}
+        {/* LEFT INFO SECTION */}
+        {/* ===================================== */}
 
-      {/* Form */}
-      <div className="card bg-base-100 shadow-lg max-w-2xl">
-        <div className="card-body">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Product Name */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Product Name *</span>
-              </label>
-              <input
-                type="text"
-                name="name"
-                placeholder="Enter product name"
-                value={formData.name}
-                onChange={handleChange}
-                className="input input-bordered"
-                required
-              />
-            </div>
+        <motion.div
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="lg:sticky lg:top-24"
+        >
+          <p className="mb-4 inline-flex rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+            Seller Dashboard
+          </p>
 
-            {/* Image URL */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">
-                  Product Image URL *
-                </span>
-              </label>
-              <input
-                type="url"
-                name="image"
-                placeholder="https://example.com/image.jpg"
-                value={formData.image}
-                onChange={handleChange}
-                className="input input-bordered"
-                required
-              />
-              {formData.image && (
+          <h1 className="text-5xl font-black leading-tight">
+            Add Your Export
+            <span className="block text-blue-600">
+              To Global Marketplace
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-600">
+            List your products and connect
+            with international buyers in
+            minutes. Grow your export
+            business globally.
+          </p>
+
+          {/* BENEFITS */}
+          <div className="mt-10 space-y-4 text-slate-600">
+            <p>✔ Reach global buyers</p>
+            <p>✔ Secure trading system</p>
+            <p>✔ Fast product listing</p>
+            <p>✔ Verified marketplace</p>
+          </div>
+        </motion.div>
+
+        {/* ===================================== */}
+        {/* FORM CARD */}
+        {/* ===================================== */}
+
+        <motion.div
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="
+            rounded-[2rem] border border-slate-200
+            bg-white p-8 shadow-xl
+          "
+        >
+          <h2 className="text-3xl font-black">
+            Product Details
+          </h2>
+
+          <p className="mt-2 text-slate-500">
+            Fill in the information below
+          </p>
+
+          <form
+            onSubmit={handleSubmit}
+            className="mt-8 space-y-5"
+          >
+            {/* NAME */}
+            <input
+              type="text"
+              name="name"
+              placeholder="Product Name *"
+              value={formData.name}
+              onChange={handleChange}
+              className="
+                w-full rounded-2xl border
+                border-slate-300 px-4 py-3
+                outline-none transition
+                focus:border-blue-500
+                focus:ring-4 focus:ring-blue-100
+              "
+            />
+
+            {/* IMAGE */}
+            <input
+              type="url"
+              name="image"
+              placeholder="Image URL *"
+              value={formData.image}
+              onChange={handleChange}
+              className="
+                w-full rounded-2xl border
+                border-slate-300 px-4 py-3
+                outline-none transition
+                focus:border-blue-500
+                focus:ring-4 focus:ring-blue-100
+              "
+            />
+
+            {formData.image && (
+              <div className="overflow-hidden rounded-2xl border border-slate-200">
                 <img
                   src={formData.image}
-                  alt="Preview"
-                  className="w-32 h-32 object-cover rounded mt-2"
-                  onError={(e) => {
-                    e.target.src =
-                      "https://via.placeholder.com/400x300?text=Image+Error";
-                  }}
+                  alt="preview"
+                  className="h-48 w-full object-cover"
                 />
-              )}
-            </div>
+              </div>
+            )}
 
-            {/* Price */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Price ($) *</span>
-              </label>
+            {/* PRICE + COUNTRY */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <input
                 type="number"
                 name="price"
-                placeholder="0.00"
-                step="0.01"
-                min="0"
+                placeholder="Price $ *"
                 value={formData.price}
                 onChange={handleChange}
-                className="input input-bordered"
-                required
+                className="
+                  rounded-2xl border border-slate-300
+                  px-4 py-3 outline-none
+                  focus:border-blue-500
+                  focus:ring-4 focus:ring-blue-100
+                "
               />
-            </div>
 
-            {/* Origin Country */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">
-                  Origin Country *
-                </span>
-              </label>
               <select
                 name="originCountry"
-                value={formData.originCountry}
+                value={
+                  formData.originCountry
+                }
                 onChange={handleChange}
-                className="select select-bordered"
-                required
+                className="
+                  rounded-2xl border border-slate-300
+                  px-4 py-3 outline-none
+                  focus:border-blue-500
+                  focus:ring-4 focus:ring-blue-100
+                "
               >
-                <option value="">Select a country</option>
-                {COUNTRIES.map((country) => (
-                  <option key={country} value={country}>
-                    {country}
-                  </option>
-                ))}
+                <option value="">
+                  Select Country
+                </option>
+
+                {COUNTRIES.map(
+                  (country) => (
+                    <option
+                      key={country}
+                      value={country}
+                    >
+                      {country}
+                    </option>
+                  )
+                )}
               </select>
             </div>
 
-            {/* Rating */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Rating (0-5)</span>
-              </label>
+            {/* QUANTITY + RATING */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <input
+                type="number"
+                name="availableQuantity"
+                placeholder="Quantity *"
+                value={
+                  formData.availableQuantity
+                }
+                onChange={handleChange}
+                className="
+                  rounded-2xl border border-slate-300
+                  px-4 py-3 outline-none
+                  focus:border-blue-500
+                  focus:ring-4 focus:ring-blue-100
+                "
+              />
+
               <input
                 type="number"
                 name="rating"
@@ -185,70 +285,68 @@ export default function AddExportPage() {
                 step="0.1"
                 value={formData.rating}
                 onChange={handleChange}
-                className="input input-bordered"
+                className="
+                  rounded-2xl border border-slate-300
+                  px-4 py-3 outline-none
+                  focus:border-blue-500
+                  focus:ring-4 focus:ring-blue-100
+                "
               />
             </div>
 
-            {/* Available Quantity */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">
-                  Available Quantity *
-                </span>
-              </label>
-              <input
-                type="number"
-                name="availableQuantity"
-                placeholder="0"
-                min="1"
-                value={formData.availableQuantity}
-                onChange={handleChange}
-                className="input input-bordered"
-                required
-              />
-            </div>
+            {/* DESCRIPTION */}
+            <textarea
+              name="description"
+              placeholder="Product description..."
+              value={
+                formData.description
+              }
+              onChange={handleChange}
+              rows="4"
+              className="
+                w-full rounded-2xl border
+                border-slate-300 px-4 py-3
+                outline-none transition
+                focus:border-blue-500
+                focus:ring-4 focus:ring-blue-100
+              "
+            />
 
-            {/* Description */}
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-semibold">Description</span>
-              </label>
-              <textarea
-                name="description"
-                placeholder="Describe your product..."
-                value={formData.description}
-                onChange={handleChange}
-                className="textarea textarea-bordered h-24"
-              ></textarea>
-            </div>
-
-            {/* Submit Buttons */}
-            <div className="flex gap-4 mt-6">
+            {/* BUTTONS */}
+            <div className="flex gap-4 pt-4">
               <button
                 type="submit"
-                className="btn btn-primary flex-1"
                 disabled={loading}
+                className="
+                  flex-1 rounded-2xl
+                  bg-slate-900 px-6 py-4
+                  font-semibold text-white
+                  transition hover:bg-slate-800
+                "
               >
-                {loading ? (
-                  <>
-                    <span className="loading loading-spinner loading-sm"></span>
-                    Adding...
-                  </>
-                ) : (
-                  "Add Export"
-                )}
+                {loading
+                  ? "Adding..."
+                  : "Add Export"}
               </button>
+
               <button
                 type="button"
-                onClick={() => navigate("/my-exports")}
-                className="btn btn-ghost flex-1"
+                onClick={() =>
+                  navigate("/my-exports")
+                }
+                className="
+                  rounded-2xl border
+                  border-slate-300 px-6 py-4
+                  font-semibold
+                  transition hover:bg-slate-100
+                "
               >
                 Cancel
               </button>
             </div>
           </form>
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </main>
   );
 }

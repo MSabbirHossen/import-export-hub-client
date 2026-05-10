@@ -1,0 +1,154 @@
+// Context provider for user authentication
+// Manages user login state and provides auth functions throughout the app
+import React, { createContext, useContext, useEffect, useState } from "react";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+  signInWithPopup,
+  GoogleAuthProvider,
+} from "firebase/auth";
+import { auth, db } from "../config/firebase";
+import { doc, setDoc, getDoc } from "firebase/firestore";
+
+const AuthContext = createContext();
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Monitor auth state changes in real-time
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  // Register new user with email and password
+  const register = async (email, password, name, photoURL) => {
+    try {
+      setError(null);
+      // Validate password: min 6 chars, 1 uppercase, 1 lowercase
+      if (password.length < 6) {
+        throw new Error("Password must be at least 6 characters long");
+      }
+      if (!/[A-Z]/.test(password)) {
+        throw new Error("Password must contain at least one uppercase letter");
+      }
+      if (!/[a-z]/.test(password)) {
+        throw new Error("Password must contain at least one lowercase letter");
+      }
+
+      // Create user account
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
+      // Update user profile with name and photo
+      await updateProfile(result.user, {
+        displayName: name,
+        photoURL: photoURL,
+      });
+
+      // Save user data to Firestore
+      await setDoc(doc(db, "users", result.user.uid), {
+        uid: result.user.uid,
+        email: email,
+        name: name,
+        photoURL: photoURL,
+        role: "importer", // Default role
+        createdAt: new Date(),
+      });
+
+      return result.user;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  // Login user with email and password
+  const login = async (email, password) => {
+    try {
+      setError(null);
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      return result.user;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  // Google Sign-In
+  const loginWithGoogle = async () => {
+    try {
+      setError(null);
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      // Check if user exists in Firestore, if not create
+      const userDoc = await getDoc(doc(db, "users", user.uid));
+      if (!userDoc.exists()) {
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          email: user.email,
+          name: user.displayName,
+          photoURL: user.photoURL,
+          role: "importer", // Default role
+          createdAt: new Date(),
+        });
+      }
+
+      return user;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  // Logout user
+  const logout = async () => {
+    try {
+      setError(null);
+      await signOut(auth);
+      setUser(null);
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        error,
+        register,
+        login,
+        logout,
+        loginWithGoogle,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// Custom hook to use AuthContext
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
+  }
+  return context;
+}

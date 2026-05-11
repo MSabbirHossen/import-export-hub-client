@@ -1,41 +1,28 @@
 // Custom hook for managing products
-// Provides functions to fetch, add, update, and delete products from Firestore
+// Provides functions to fetch, add, update, and delete products via Backend API
 import { useState, useCallback } from "react";
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  query,
-  where,
-  orderBy,
-  increment,
-} from "firebase/firestore";
-import { db } from "../config/firebase";
+import { productAPI } from "../utils/api";
 
 export function useProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch all products from Firestore
-  const fetchProducts = useCallback(async () => {
+  // Fetch all products from Backend API
+  const fetchProducts = useCallback(async (page = 1, limit = 10) => {
     try {
       setLoading(true);
       setError(null);
-      const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
-      const snapshot = await getDocs(q);
-      const productsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+      const response = await productAPI.getAll(page, limit);
+      // Handle both direct array and paginated response
+      const productsData = Array.isArray(response) ? response : response.data || [];
       setProducts(productsData);
       return productsData;
     } catch (err) {
-      setError(err.message);
-      console.error("Error fetching products:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching products:", err);
+      return [];
     } finally {
       setLoading(false);
     }
@@ -46,22 +33,14 @@ export function useProducts() {
     try {
       setLoading(true);
       setError(null);
-      const q = query(
-        collection(db, "products"),
-        orderBy("createdAt", "desc"),
-        // Note: Firestore limit() is applied, would need pagination for large datasets
-      );
-      const snapshot = await getDocs(q);
-      let productsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      // Limit to 6 products
-      productsData = productsData.slice(0, 6);
+      const response = await productAPI.getLatest();
+      const productsData = Array.isArray(response) ? response : response.data || [];
       return productsData;
     } catch (err) {
-      setError(err.message);
-      console.error("Error fetching latest products:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching latest products:", err);
+      return [];
     } finally {
       setLoading(false);
     }
@@ -72,105 +51,113 @@ export function useProducts() {
     try {
       setLoading(true);
       setError(null);
-      const q = query(
-        collection(db, "products"),
-        where("exporterId", "==", userId),
-        orderBy("createdAt", "desc"),
-      );
-      const snapshot = await getDocs(q);
-      const productsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+      const response = await productAPI.getMyProducts();
+      const productsData = Array.isArray(response) ? response : response.data || [];
       return productsData;
     } catch (err) {
-      setError(err.message);
-      console.error("Error fetching exporter products:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching exporter products:", err);
+      return [];
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Add new product to Firestore
+  // Search products by query
+  const searchProducts = useCallback(async (query) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await productAPI.search(query);
+      const productsData = Array.isArray(response) ? response : response.data || [];
+      return productsData;
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error searching products:", err);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get single product by ID
+  const getProductById = useCallback(async (productId) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await productAPI.getById(productId);
+      return response.data || response;
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching product:", err);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Add new product via Backend API
   const addProduct = useCallback(async (productData, userId) => {
     try {
       setLoading(true);
       setError(null);
-      const docRef = await addDoc(collection(db, "products"), {
+      const response = await productAPI.create({
         ...productData,
         exporterId: userId,
-        createdAt: new Date(),
-        updatedAt: new Date(),
       });
-      return {
-        id: docRef.id,
-        ...productData,
-        exporterId: userId,
-        createdAt: new Date(),
-      };
+      const newProduct = response.data || response;
+      setProducts([newProduct, ...products]);
+      return newProduct;
     } catch (err) {
-      setError(err.message);
-      console.error("Error adding product:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error adding product:", err);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [products]);
 
-  // Update product in Firestore
+  // Update product via Backend API
   const updateProduct = useCallback(async (productId, updateData) => {
     try {
       setLoading(true);
       setError(null);
-      const productRef = doc(db, "products", productId);
-      await updateDoc(productRef, {
+      const response = await productAPI.update(productId, {
         ...updateData,
-        updatedAt: new Date(),
       });
-      return { id: productId, ...updateData };
+      const updatedProduct = response.data || response;
+      setProducts(products.map(p => p._id === productId ? updatedProduct : p));
+      return updatedProduct;
     } catch (err) {
-      setError(err.message);
-      console.error("Error updating product:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error updating product:", err);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [products]);
 
-  // Delete product from Firestore
+  // Delete product via Backend API
   const deleteProduct = useCallback(async (productId) => {
     try {
       setLoading(true);
       setError(null);
-      await deleteDoc(doc(db, "products", productId));
+      await productAPI.delete(productId);
+      setProducts(products.filter(p => p._id !== productId));
     } catch (err) {
-      setError(err.message);
-      console.error("Error deleting product:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error deleting product:", err);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  // Update available quantity (used when importing)
-  const updateAvailableQuantity = useCallback(async (productId, quantity) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const productRef = doc(db, "products", productId);
-      // Use increment to safely decrement the available quantity
-      await updateDoc(productRef, {
-        availableQuantity: increment(-quantity),
-        updatedAt: new Date(),
-      });
-    } catch (err) {
-      setError(err.message);
-      console.error("Error updating available quantity:", err);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  }, [products]);
 
   return {
     products,
@@ -179,9 +166,10 @@ export function useProducts() {
     fetchProducts,
     fetchLatestProducts,
     fetchExporterProducts,
+    searchProducts,
+    getProductById,
     addProduct,
     updateProduct,
     deleteProduct,
-    updateAvailableQuantity,
   };
 }

@@ -17,22 +17,18 @@ const STORAGE_KEY = "importhub-theme";
 // HELPERS
 // ======================================================
 
-// Detect operating system theme
+// Detect system theme
 const getSystemTheme = () => {
-  if (typeof window === "undefined") {
-    return "light";
-  }
+  if (typeof window === "undefined") return "light";
 
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
 };
 
-// Get saved theme
+// Get saved theme preference
 const getSavedTheme = () => {
-  if (typeof window === "undefined") {
-    return "system";
-  }
+  if (typeof window === "undefined") return "system";
 
   return localStorage.getItem(STORAGE_KEY) || "system";
 };
@@ -41,14 +37,14 @@ const getSavedTheme = () => {
 const applyTheme = (theme) => {
   const root = document.documentElement;
 
-  // DaisyUI support
+  // DaisyUI theme
   root.setAttribute("data-theme", theme);
 
-  // Tailwind dark mode
+  // Tailwind dark/light classes
   root.classList.remove("light", "dark");
   root.classList.add(theme);
 
-  // Better browser rendering
+  // Better browser native UI rendering
   root.style.colorScheme = theme;
 };
 
@@ -57,14 +53,16 @@ const applyTheme = (theme) => {
 // ======================================================
 
 export function ThemeProvider({ children }) {
+  // User preference:
   // light | dark | system
   const [themeMode, setThemeMode] = useState(getSavedTheme);
 
-  // Prevent hydration flash
+  // Prevent hydration mismatch
   const [mounted, setMounted] = useState(false);
 
   // Final resolved theme
-  const resolvedTheme = themeMode === "system" ? getSystemTheme() : themeMode;
+  const resolvedTheme =
+    themeMode === "system" ? getSystemTheme() : themeMode;
 
   // ======================================================
   // APPLY THEME
@@ -83,7 +81,9 @@ export function ThemeProvider({ children }) {
   // ======================================================
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const mediaQuery = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    );
 
     const handleChange = () => {
       if (themeMode === "system") {
@@ -102,8 +102,15 @@ export function ThemeProvider({ children }) {
   // ACTIONS
   // ======================================================
 
+  // Toggle between light and dark
   const toggleTheme = useCallback(() => {
-    setThemeMode((prev) => (prev === "dark" ? "light" : "dark"));
+    setThemeMode((prev) => {
+      if (prev === "system") {
+        return "dark";
+      }
+
+      return prev === "dark" ? "light" : "dark";
+    });
   }, []);
 
   // ======================================================
@@ -112,10 +119,10 @@ export function ThemeProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      // Current selected mode
+      // User selected preference
       themeMode,
 
-      // Final applied theme
+      // Final active theme
       resolvedTheme,
 
       // Helpers
@@ -126,14 +133,16 @@ export function ThemeProvider({ children }) {
       setThemeMode,
       toggleTheme,
 
-      // State
+      // Hydration state
       mounted,
     }),
     [themeMode, resolvedTheme, mounted, toggleTheme],
   );
 
   return (
-    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>
+      {children}
+    </ThemeContext.Provider>
   );
 }
 
@@ -145,7 +154,9 @@ export function useTheme() {
   const context = useContext(ThemeContext);
 
   if (!context) {
-    throw new Error("useTheme must be used inside ThemeProvider");
+    throw new Error(
+      "useTheme must be used inside ThemeProvider",
+    );
   }
 
   return context;

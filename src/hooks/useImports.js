@@ -1,90 +1,123 @@
 // Custom hook for managing user imports
-// Provides functions to add, fetch, and remove imports from Firestore
+// Provides functions to add, fetch, and remove imports via Backend API
 import { useState, useCallback } from "react";
-import {
-  collection,
-  addDoc,
-  query,
-  where,
-  getDocs,
-  deleteDoc,
-  doc,
-  orderBy,
-} from "firebase/firestore";
-import { db } from "../config/firebase";
+import { importAPI } from "../utils/api";
 
 export function useImports() {
   const [imports, setImports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Add product to user's imports
+  // Add product to user's imports via Backend API
   const addImport = useCallback(
-    async (userId, productId, productData, quantity) => {
+    async (userId, productId, importData) => {
       try {
         setLoading(true);
         setError(null);
-        const docRef = await addDoc(collection(db, "imports"), {
-          userId,
+        const response = await importAPI.create({
+          ...importData,
           productId,
-          productData,
-          quantity,
-          createdAt: new Date(),
+          importerId: userId,
         });
-        return {
-          id: docRef.id,
-          userId,
-          productId,
-          productData,
-          quantity,
-          createdAt: new Date(),
-        };
+        const newImport = response.data || response;
+        setImports([newImport, ...imports]);
+        return newImport;
       } catch (err) {
-        setError(err.message);
-        console.error("Error adding import:", err);
+        const errorMsg = err.response?.data?.message || err.message;
+        setError(errorMsg);
+        console.error("❌ Error adding import:", err);
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [],
+    [imports],
   );
 
-  // Fetch all imports for a user
+  // Fetch all imports for a user via Backend API
   const fetchUserImports = useCallback(async (userId) => {
     try {
       setLoading(true);
       setError(null);
-      const q = query(
-        collection(db, "imports"),
-        where("userId", "==", userId),
-        orderBy("createdAt", "desc"),
-      );
-      const snapshot = await getDocs(q);
-      const importsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+      const response = await importAPI.getAll();
+      const importsData = Array.isArray(response) ? response : response.data || [];
       setImports(importsData);
       return importsData;
     } catch (err) {
-      setError(err.message);
-      console.error("Error fetching imports:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching imports:", err);
+      return [];
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Remove import from user's imports
+  // Get imports for a specific product
+  const fetchProductImports = useCallback(async (productId) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await importAPI.getByProductId(productId);
+      const importsData = Array.isArray(response) ? response : response.data || [];
+      return importsData;
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching product imports:", err);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get single import by ID
+  const getImportById = useCallback(async (importId) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await importAPI.getById(importId);
+      return response.data || response;
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error fetching import:", err);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Update import status via Backend API
+  const updateImport = useCallback(async (importId, updateData) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await importAPI.update(importId, updateData);
+      const updatedImport = response.data || response;
+      setImports(imports.map(i => i._id === importId ? updatedImport : i));
+      return updatedImport;
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error updating import:", err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [imports]);
+
+  // Remove import via Backend API
   const removeImport = useCallback(async (importId) => {
     try {
       setLoading(true);
       setError(null);
-      await deleteDoc(doc(db, "imports", importId));
-      setImports((prev) => prev.filter((imp) => imp.id !== importId));
+      await importAPI.delete(importId);
+      setImports((prev) => prev.filter((imp) => imp._id !== importId));
     } catch (err) {
-      setError(err.message);
-      console.error("Error removing import:", err);
+      const errorMsg = err.response?.data?.message || err.message;
+      setError(errorMsg);
+      console.error("❌ Error removing import:", err);
       throw err;
     } finally {
       setLoading(false);
@@ -97,6 +130,9 @@ export function useImports() {
     error,
     addImport,
     fetchUserImports,
+    fetchProductImports,
+    getImportById,
+    updateImport,
     removeImport,
   };
 }

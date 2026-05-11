@@ -1,101 +1,364 @@
-// src/context/ThemeContext.jsx
+// Header component with Clean Urban / Cyber Blue theme styling
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import {
+  FiLogOut,
+  FiLogIn,
+  FiMenu,
+  FiX,
+  FiPackage,
+} from "react-icons/fi";
+import {
+  MdDarkMode,
+  MdLightMode,
+} from "react-icons/md";
 
-const ThemeContext = createContext(null);
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { showSuccess } from "../utils/helpers";
 
-const THEME_KEY = "app_theme";
+export default function Header() {
+  const { user, logout } = useAuth();
+  const { resolvedTheme, toggleTheme } = useTheme();
 
-export function ThemeProvider({ children }) {
-  // user preference: light | dark | system
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "system";
-    return localStorage.getItem(THEME_KEY) || "system";
-  });
+  const navigate = useNavigate();
 
-  // detect system theme safely
-  const getSystemTheme = () => {
-    if (typeof window === "undefined") return "light";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
+
+  // ======================================================
+  // LOGOUT
+  // ======================================================
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+
+      showSuccess("Logged out successfully");
+
+      navigate("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
   };
 
-  // final resolved theme used in UI
-  const resolvedTheme = theme === "system" ? getSystemTheme() : theme;
+  // ======================================================
+  // NAVIGATION LINKS
+  // ======================================================
 
-  // apply theme to document
-  useEffect(() => {
-    const root = document.documentElement;
+  const navLinks = (
+    <>
+      <Link
+        to="/products"
+        className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+      >
+        All Products
+      </Link>
 
-    // Clean Urban / Cyber Blue ready
-    root.setAttribute("data-theme", resolvedTheme);
+      {user && (
+        <>
+          <Link
+            to="/my-exports"
+            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+          >
+            My Exports
+          </Link>
 
-    // optional Tailwind support
-    root.classList.remove("light", "dark");
-    root.classList.add(resolvedTheme);
+          <Link
+            to="/my-imports"
+            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+          >
+            My Imports
+          </Link>
 
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme, resolvedTheme]);
-
-  // listen to system theme changes
-  useEffect(() => {
-    if (theme !== "system") return;
-
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const handler = () => {
-      const root = document.documentElement;
-      const newTheme = media.matches ? "dark" : "light";
-
-      root.setAttribute("data-theme", newTheme);
-      root.classList.remove("light", "dark");
-      root.classList.add(newTheme);
-    };
-
-    media.addEventListener("change", handler);
-    return () => media.removeEventListener("change", handler);
-  }, [theme]);
-
-  // toggle logic (light <-> dark)
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      if (prev === "system") return "dark";
-      return prev === "dark" ? "light" : "dark";
-    });
-  };
-
-  // clean API for UI
-  const value = useMemo(
-    () => ({
-      theme, // user preference
-      resolvedTheme, // actual applied theme
-      setTheme,
-      toggleTheme,
-      isDark: resolvedTheme === "dark",
-      isLight: resolvedTheme === "light",
-    }),
-    [theme, resolvedTheme],
+          <Link
+            to="/add-export"
+            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+          >
+            Add Export
+          </Link>
+        </>
+      )}
+    </>
   );
 
   return (
-    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+    <header className="sticky top-0 z-50">
+      {/* Blur Background */}
+      <div className="absolute inset-0 bg-base-100/80 backdrop-blur-xl border-b border-primary/10" />
+
+      <nav className="relative navbar container mx-auto px-4 py-3">
+        {/* ======================================================
+            LEFT SIDE
+        ====================================================== */}
+
+        <div className="flex-1">
+          <Link
+            to="/"
+            className="group flex items-center gap-3"
+          >
+            {/* Logo */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-primary blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-300 rounded-full" />
+
+              <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-info flex items-center justify-center shadow-lg shadow-primary/20">
+                <FiPackage className="text-white text-lg" />
+              </div>
+            </div>
+
+            {/* Brand */}
+            <div>
+              <h1 className="text-xl font-black tracking-tight">
+                <span className="text-base-content">
+                  Import
+                </span>
+                <span className="text-primary">
+                  Hub
+                </span>
+              </h1>
+
+              <p className="text-[11px] uppercase tracking-[0.25em] text-base-content/50">
+                Global Trade Platform
+              </p>
+            </div>
+          </Link>
+        </div>
+
+        {/* ======================================================
+            DESKTOP NAVIGATION
+        ====================================================== */}
+
+        <div className="hidden lg:flex items-center gap-1 bg-base-200/50 border border-base-300 rounded-2xl px-3 py-1">
+          {navLinks}
+        </div>
+
+        {/* ======================================================
+            RIGHT SIDE
+        ====================================================== */}
+
+        <div className="flex items-center gap-2 ml-4">
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleTheme}
+            className="btn btn-ghost btn-circle border border-base-300 hover:border-primary hover:bg-primary/10 transition-all duration-300"
+            title="Toggle Theme"
+          >
+            {resolvedTheme === "dark" ? (
+              <MdLightMode
+                size={20}
+                className="text-yellow-300"
+              />
+            ) : (
+              <MdDarkMode
+                size={20}
+                className="text-primary"
+              />
+            )}
+          </button>
+
+          {/* ======================================================
+              USER SECTION
+          ====================================================== */}
+
+          <div className="hidden md:flex items-center gap-3">
+            {user ? (
+              <>
+                {/* User Card */}
+                <div className="flex items-center gap-3 bg-base-200/60 border border-base-300 rounded-2xl px-3 py-2">
+                  <div className="relative">
+                    <div className="absolute inset-0 rounded-full bg-primary blur-md opacity-30" />
+
+                    <img
+                      src={
+                        user.photoURL ||
+                        "https://i.ibb.co/2kR5zqM/user.png"
+                      }
+                      alt={
+                        user.displayName || "User"
+                      }
+                      className="relative w-10 h-10 rounded-full object-cover border-2 border-primary/30"
+                    />
+                  </div>
+
+                  <div className="leading-tight">
+                    <p className="text-xs text-base-content/50">
+                      Welcome back
+                    </p>
+
+                    <h4 className="text-sm font-semibold">
+                      {user.displayName ||
+                        "Importer"}
+                    </h4>
+                  </div>
+                </div>
+
+                {/* Logout */}
+                <button
+                  onClick={handleLogout}
+                  className="btn btn-error btn-sm rounded-xl text-white"
+                >
+                  <FiLogOut />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="btn btn-ghost btn-sm rounded-xl"
+                >
+                  <FiLogIn />
+                  Login
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="btn btn-primary btn-sm rounded-xl shadow-lg shadow-primary/20"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* ======================================================
+              MOBILE MENU BUTTON
+          ====================================================== */}
+
+          <button
+            className="lg:hidden btn btn-ghost btn-circle"
+            onClick={() =>
+              setMobileMenuOpen(!mobileMenuOpen)
+            }
+          >
+            {mobileMenuOpen ? (
+              <FiX size={22} />
+            ) : (
+              <FiMenu size={22} />
+            )}
+          </button>
+        </div>
+      </nav>
+
+      {/* ======================================================
+          MOBILE MENU
+      ====================================================== */}
+
+      {mobileMenuOpen && (
+        <div className="lg:hidden relative border-t border-primary/10 bg-base-100/95 backdrop-blur-xl">
+          <div className="container mx-auto px-4 py-5 space-y-3">
+            {/* User Info */}
+            {user && (
+              <div className="flex items-center gap-3 bg-base-200 rounded-2xl p-4 mb-4">
+                <img
+                  src={
+                    user.photoURL ||
+                    "https://i.ibb.co/2kR5zqM/user.png"
+                  }
+                  alt="User"
+                  className="w-12 h-12 rounded-full object-cover border border-primary/30"
+                />
+
+                <div>
+                  <p className="text-xs text-base-content/50">
+                    Signed in as
+                  </p>
+
+                  <h4 className="font-semibold">
+                    {user.displayName}
+                  </h4>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation */}
+            <div className="flex flex-col gap-2">
+              <Link
+                to="/products"
+                onClick={() =>
+                  setMobileMenuOpen(false)
+                }
+                className="btn btn-ghost justify-start rounded-xl"
+              >
+                All Products
+              </Link>
+
+              {user && (
+                <>
+                  <Link
+                    to="/my-exports"
+                    onClick={() =>
+                      setMobileMenuOpen(false)
+                    }
+                    className="btn btn-ghost justify-start rounded-xl"
+                  >
+                    My Exports
+                  </Link>
+
+                  <Link
+                    to="/my-imports"
+                    onClick={() =>
+                      setMobileMenuOpen(false)
+                    }
+                    className="btn btn-ghost justify-start rounded-xl"
+                  >
+                    My Imports
+                  </Link>
+
+                  <Link
+                    to="/add-export"
+                    onClick={() =>
+                      setMobileMenuOpen(false)
+                    }
+                    className="btn btn-ghost justify-start rounded-xl"
+                  >
+                    Add Export
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Auth Buttons */}
+            <div className="pt-4 border-t border-base-300 flex flex-col gap-3">
+              {user ? (
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="btn btn-error rounded-xl"
+                >
+                  <FiLogOut />
+                  Logout
+                </button>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() =>
+                      setMobileMenuOpen(false)
+                    }
+                    className="btn btn-outline rounded-xl"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={() =>
+                      setMobileMenuOpen(false)
+                    }
+                    className="btn btn-primary rounded-xl"
+                  >
+                    Create Account
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
-}
-
-// hook
-export function useTheme() {
-  const context = useContext(ThemeContext);
-
-  if (!context) {
-    throw new Error("useTheme must be used within ThemeProvider");
-  }
-
-  return context;
 }

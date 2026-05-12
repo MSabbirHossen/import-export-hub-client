@@ -22,6 +22,9 @@ import ProductDetailsPage from "./pages/ProductDetailsPage";
 import AddExportPage from "./pages/AddExportPage";
 import MyExportsPage from "./pages/MyExportsPage";
 import MyImportsPage from "./pages/MyImportsPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import MyProfilePage from "./pages/MyProfilePage";
+import UpdateProfilePage from "./pages/UpdateProfilePage";
 
 export default function App() {
   return (
@@ -38,6 +41,10 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route
+                  path="/forgot-password"
+                  element={<ForgotPasswordPage />}
+                />
                 <Route path="/products" element={<AllProductsPage />} />
                 <Route path="/product/:id" element={<ProductDetailsPage />} />
 
@@ -63,6 +70,22 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <MyImportsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-profile"
+                  element={
+                    <ProtectedRoute>
+                      <MyProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/update-profile"
+                  element={
+                    <ProtectedRoute>
+                      <UpdateProfilePage />
                     </ProtectedRoute>
                   }
                 />

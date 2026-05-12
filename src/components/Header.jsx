@@ -8,11 +8,9 @@ import {
   FiMenu,
   FiX,
   FiPackage,
+  FiUser,
 } from "react-icons/fi";
-import {
-  MdDarkMode,
-  MdLightMode,
-} from "react-icons/md";
+import { MdDarkMode, MdLightMode } from "react-icons/md";
 
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -24,8 +22,7 @@ export default function Header() {
 
   const navigate = useNavigate();
 
-  const [mobileMenuOpen, setMobileMenuOpen] =
-    useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // ======================================================
   // LOGOUT
@@ -78,6 +75,13 @@ export default function Header() {
           >
             Add Export
           </Link>
+
+          <Link
+            to="/my-profile"
+            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+          >
+            Profile
+          </Link>
         </>
       )}
     </>
@@ -94,10 +98,7 @@ export default function Header() {
         ====================================================== */}
 
         <div className="flex-1">
-          <Link
-            to="/"
-            className="group flex items-center gap-3"
-          >
+          <Link to="/" className="group flex items-center gap-3">
             {/* Logo */}
             <div className="relative">
               <div className="absolute inset-0 bg-primary blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-300 rounded-full" />
@@ -110,12 +111,8 @@ export default function Header() {
             {/* Brand */}
             <div>
               <h1 className="text-xl font-black tracking-tight">
-                <span className="text-base-content">
-                  Import
-                </span>
-                <span className="text-primary">
-                  Hub
-                </span>
+                <span className="text-base-content">Import</span>
+                <span className="text-primary">Hub</span>
               </h1>
 
               <p className="text-[11px] uppercase tracking-[0.25em] text-base-content/50">
@@ -145,15 +142,9 @@ export default function Header() {
             title="Toggle Theme"
           >
             {resolvedTheme === "dark" ? (
-              <MdLightMode
-                size={20}
-                className="text-yellow-300"
-              />
+              <MdLightMode size={20} className="text-yellow-300" />
             ) : (
-              <MdDarkMode
-                size={20}
-                className="text-primary"
-              />
+              <MdDarkMode size={20} className="text-primary" />
             )}
           </button>
 
@@ -170,25 +161,17 @@ export default function Header() {
                     <div className="absolute inset-0 rounded-full bg-primary blur-md opacity-30" />
 
                     <img
-                      src={
-                        user.photoURL ||
-                        "https://i.ibb.co/2kR5zqM/user.png"
-                      }
-                      alt={
-                        user.displayName || "User"
-                      }
+                      src={user.photoURL || "https://i.ibb.co/2kR5zqM/user.png"}
+                      alt={user.displayName || "User"}
                       className="relative w-10 h-10 rounded-full object-cover border-2 border-primary/30"
                     />
                   </div>
 
                   <div className="leading-tight">
-                    <p className="text-xs text-base-content/50">
-                      Welcome back
-                    </p>
+                    <p className="text-xs text-base-content/50">Welcome back</p>
 
                     <h4 className="text-sm font-semibold">
-                      {user.displayName ||
-                        "Importer"}
+                      {user.displayName || "Importer"}
                     </h4>
                   </div>
                 </div>
@@ -204,10 +187,7 @@ export default function Header() {
               </>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  className="btn btn-ghost btn-sm rounded-xl"
-                >
+                <Link to="/login" className="btn btn-ghost btn-sm rounded-xl">
                   <FiLogIn />
                   Login
                 </Link>
@@ -228,15 +208,9 @@ export default function Header() {
 
           <button
             className="lg:hidden btn btn-ghost btn-circle"
-            onClick={() =>
-              setMobileMenuOpen(!mobileMenuOpen)
-            }
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
-            {mobileMenuOpen ? (
-              <FiX size={22} />
-            ) : (
-              <FiMenu size={22} />
-            )}
+            {mobileMenuOpen ? <FiX size={22} /> : <FiMenu size={22} />}
           </button>
         </div>
       </nav>
@@ -252,22 +226,15 @@ export default function Header() {
             {user && (
               <div className="flex items-center gap-3 bg-base-200 rounded-2xl p-4 mb-4">
                 <img
-                  src={
-                    user.photoURL ||
-                    "https://i.ibb.co/2kR5zqM/user.png"
-                  }
+                  src={user.photoURL || "https://i.ibb.co/2kR5zqM/user.png"}
                   alt="User"
                   className="w-12 h-12 rounded-full object-cover border border-primary/30"
                 />
 
                 <div>
-                  <p className="text-xs text-base-content/50">
-                    Signed in as
-                  </p>
+                  <p className="text-xs text-base-content/50">Signed in as</p>
 
-                  <h4 className="font-semibold">
-                    {user.displayName}
-                  </h4>
+                  <h4 className="font-semibold">{user.displayName}</h4>
                 </div>
               </div>
             )}
@@ -276,9 +243,7 @@ export default function Header() {
             <div className="flex flex-col gap-2">
               <Link
                 to="/products"
-                onClick={() =>
-                  setMobileMenuOpen(false)
-                }
+                onClick={() => setMobileMenuOpen(false)}
                 className="btn btn-ghost justify-start rounded-xl"
               >
                 All Products
@@ -288,9 +253,7 @@ export default function Header() {
                 <>
                   <Link
                     to="/my-exports"
-                    onClick={() =>
-                      setMobileMenuOpen(false)
-                    }
+                    onClick={() => setMobileMenuOpen(false)}
                     className="btn btn-ghost justify-start rounded-xl"
                   >
                     My Exports
@@ -298,9 +261,7 @@ export default function Header() {
 
                   <Link
                     to="/my-imports"
-                    onClick={() =>
-                      setMobileMenuOpen(false)
-                    }
+                    onClick={() => setMobileMenuOpen(false)}
                     className="btn btn-ghost justify-start rounded-xl"
                   >
                     My Imports
@@ -308,12 +269,19 @@ export default function Header() {
 
                   <Link
                     to="/add-export"
-                    onClick={() =>
-                      setMobileMenuOpen(false)
-                    }
+                    onClick={() => setMobileMenuOpen(false)}
                     className="btn btn-ghost justify-start rounded-xl"
                   >
                     Add Export
+                  </Link>
+
+                  <Link
+                    to="/my-profile"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="btn btn-ghost justify-start rounded-xl"
+                  >
+                    <FiUser />
+                    My Profile
                   </Link>
                 </>
               )}
@@ -336,9 +304,7 @@ export default function Header() {
                 <>
                   <Link
                     to="/login"
-                    onClick={() =>
-                      setMobileMenuOpen(false)
-                    }
+                    onClick={() => setMobileMenuOpen(false)}
                     className="btn btn-outline rounded-xl"
                   >
                     Login
@@ -346,9 +312,7 @@ export default function Header() {
 
                   <Link
                     to="/register"
-                    onClick={() =>
-                      setMobileMenuOpen(false)
-                    }
+                    onClick={() => setMobileMenuOpen(false)}
                     className="btn btn-primary rounded-xl"
                   >
                     Create Account

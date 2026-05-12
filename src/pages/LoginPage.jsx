@@ -239,6 +239,11 @@ export default function LoginPage() {
 
                   <button
                     type="button"
+                    onClick={() =>
+                      navigate(
+                        `/forgot-password?email=${encodeURIComponent(email)}`,
+                      )
+                    }
                     className="text-sm font-medium text-blue-600 hover:text-blue-700"
                   >
                     Forgot Password?

@@ -2,13 +2,11 @@ import React, { useEffect, useState } from "react";
 
 import { useParams, useNavigate, Link } from "react-router";
 
-import { doc, getDoc } from "firebase/firestore";
-
-import { db } from "../config/firebase";
-
 import { FaStar, FaArrowLeft } from "react-icons/fa";
 
 import ImportModal from "../components/ImportModal";
+
+import { productAPI } from "../utils/api";
 
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
 
@@ -35,11 +33,9 @@ export default function ProductDetailsPage() {
       try {
         setLoading(true);
 
-        const docRef = doc(db, "products", id);
+        const response = await productAPI.getById(id);
 
-        const snap = await getDoc(docRef);
-
-        if (!snap.exists()) {
+        if (!response || !response.data) {
           showError("Product not found");
 
           navigate("/products");
@@ -47,16 +43,15 @@ export default function ProductDetailsPage() {
           return;
         }
 
-        const data = {
-          id: snap.id,
-          ...snap.data(),
-        };
+        const data = response.data;
 
         setProduct(data);
 
-        document.title = `${data.name} | ImportHub`;
+        document.title = `${data?.productName || data?.name || "Product"} | ImportHub`;
       } catch (err) {
         showError("Failed to load product");
+
+        navigate("/products");
       } finally {
         setLoading(false);
       }
@@ -79,6 +74,15 @@ export default function ProductDetailsPage() {
 
   if (!product) return null;
 
+  const productName =
+    product?.productName || product?.name || "Unnamed Product";
+  const unitPrice = Number(product?.unitPrice ?? product?.price ?? 0);
+  const currency = product?.currency || "USD";
+  const quantity = product?.quantity ?? product?.availableQuantity ?? 0;
+  const category = product?.category || "Uncategorized";
+  const imageSrc =
+    product?.images?.[0] || product?.image || DEFAULT_PRODUCT_IMAGE;
+
   // =========================================
   // UI
   // =========================================
@@ -100,11 +104,8 @@ export default function ProductDetailsPage() {
           {/* LEFT: IMAGE */}
           <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white">
             <img
-              src={
-                product.image ||
-                DEFAULT_PRODUCT_IMAGE
-              }
-              alt={product.name}
+              src={imageSrc}
+              alt={productName}
               className="h-[500px] w-full object-cover"
             />
           </div>
@@ -114,7 +115,7 @@ export default function ProductDetailsPage() {
             {/* TITLE */}
             <div>
               <h1 className="text-4xl font-black leading-tight">
-                {product.name}
+                {productName}
               </h1>
 
               {/* RATING */}
@@ -126,7 +127,7 @@ export default function ProductDetailsPage() {
                       className={
                         i <
                         Math.floor(
-                          product.rating || 0
+                          product?.rating || 0
                         )
                           ? ""
                           : "text-slate-300"
@@ -136,7 +137,7 @@ export default function ProductDetailsPage() {
                 </div>
 
                 <span className="text-sm font-semibold text-slate-600">
-                  {product.rating || 0}/5
+                  {product?.rating || 0}/5
                 </span>
               </div>
             </div>
@@ -148,9 +149,7 @@ export default function ProductDetailsPage() {
               </p>
 
               <p className="text-4xl font-black text-blue-600">
-                $
-                {product.price?.toFixed(2) ||
-                  "0.00"}
+                {unitPrice.toFixed(2)} {currency}
               </p>
             </div>
 
@@ -161,10 +160,10 @@ export default function ProductDetailsPage() {
               </p>
 
               <p className="text-2xl font-bold">
-                {product.availableQuantity}
+                {quantity}
               </p>
 
-              {product.availableQuantity === 0 && (
+              {quantity === 0 && (
                 <p className="mt-2 text-sm font-semibold text-red-500">
                   Out of stock
                 </p>
@@ -174,7 +173,7 @@ export default function ProductDetailsPage() {
             {/* META */}
             <div className="flex flex-wrap gap-3">
               <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
-                {product.originCountry}
+                {category}
               </span>
             </div>
 
@@ -198,12 +197,11 @@ export default function ProductDetailsPage() {
                   setImportModalOpen(true)
                 }
                 disabled={
-                  product.availableQuantity ===
-                  0
+                  quantity === 0
                 }
                 className="w-full rounded-2xl bg-slate-900 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
               >
-                {product.availableQuantity > 0
+                {quantity > 0
                   ? "Import This Product"
                   : "Out of Stock"}
               </button>

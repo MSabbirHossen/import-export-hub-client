@@ -9,7 +9,6 @@ import {
   FaBoxOpen,
   FaEdit,
   FaPlus,
-  FaStar,
   FaTrash,
 } from "react-icons/fa";
 
@@ -86,8 +85,21 @@ export default function MyExportsPage() {
   // ======================================================
 
   const startEdit = (product) => {
-    setEditingId(product.id);
-    setEditForm(product);
+    setEditingId(product._id);
+    setEditForm({
+      ...product,
+      productName:
+        product?.productName || product?.name || "",
+      image:
+        product?.images?.[0] || product?.image || "",
+      unitPrice:
+        product?.unitPrice ?? product?.price ?? "",
+      currency: product?.currency || "USD",
+      quantity:
+        product?.quantity ?? product?.availableQuantity ?? 0,
+      unit: product?.unit || "unit",
+      category: product?.category || "",
+    });
   };
 
   const cancelEdit = () => {
@@ -97,9 +109,20 @@ export default function MyExportsPage() {
 
   const saveEdit = async () => {
     try {
+      const {
+        image,
+        name,
+        price,
+        availableQuantity,
+        ...rest
+      } = editForm;
+
       await updateProduct(
         editingId,
-        editForm
+        {
+          ...rest,
+          images: image ? [image] : [],
+        }
       );
 
       showSuccess(
@@ -246,9 +269,25 @@ export default function MyExportsPage() {
       <section className="container mx-auto px-4 py-16">
         {exports.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {exports.map((product) => (
+            {exports.map((product) => {
+              const productName =
+                product?.productName || product?.name || "Unnamed Product";
+              const unitPrice = Number(
+                product?.unitPrice ?? product?.price ?? 0
+              );
+              const currency = product?.currency || "USD";
+              const quantity =
+                product?.quantity ?? product?.availableQuantity ?? 0;
+              const category =
+                product?.category || "Uncategorized";
+              const imageSrc =
+                product?.images?.[0] ||
+                product?.image ||
+                DEFAULT_PRODUCT_IMAGE;
+
+              return (
               <motion.div
-                key={product.id}
+                key={product._id}
                 whileHover={{ y: -4 }}
                 className="
                   overflow-hidden rounded-[2rem]
@@ -260,36 +299,31 @@ export default function MyExportsPage() {
                 {/* IMAGE */}
                 <div className="relative h-64 overflow-hidden bg-slate-100">
                   <img
-                    src={
-                      product.image ||
-                      DEFAULT_PRODUCT_IMAGE
-                    }
-                    alt={product.name}
+                    src={imageSrc}
+                    alt={productName}
                     className="h-full w-full object-cover"
                   />
 
                   <div className="absolute right-4 top-4 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-lg">
                     Stock:{" "}
-                    {
-                      product.availableQuantity
-                    }
+                    {quantity}
                   </div>
                 </div>
 
                 {/* BODY */}
                 <div className="flex h-[420px] flex-col p-6">
                   {editingId ===
-                  product.id ? (
+                  product._id ? (
                     /* ===================================== */
                     /* EDIT MODE */
                     /* ===================================== */
                     <div className="flex flex-1 flex-col gap-4">
                       <input
                         type="text"
-                        value={editForm.name}
+                        value={editForm.productName || ""}
                         onChange={(e) =>
                           handleEditChange(
-                            "name",
+                            "productName",
                             e.target.value
                           )
                         }
@@ -304,16 +338,16 @@ export default function MyExportsPage() {
 
                       <input
                         type="number"
-                        value={editForm.price}
+                        value={editForm.unitPrice || ""}
                         onChange={(e) =>
                           handleEditChange(
-                            "price",
+                            "unitPrice",
                             parseFloat(
                               e.target.value
                             )
                           )
                         }
-                        placeholder="Price"
+                        placeholder="Unit Price"
                         className="
                           rounded-2xl border border-slate-300
                           px-4 py-3 outline-none
@@ -323,19 +357,15 @@ export default function MyExportsPage() {
                       />
 
                       <input
-                        type="number"
-                        value={editForm.rating}
+                        type="text"
+                        value={editForm.currency || ""}
                         onChange={(e) =>
                           handleEditChange(
-                            "rating",
-                            parseFloat(
-                              e.target.value
-                            )
+                            "currency",
+                            e.target.value
                           )
                         }
-                        placeholder="Rating"
-                        min="0"
-                        max="5"
+                        placeholder="Currency"
                         className="
                           rounded-2xl border border-slate-300
                           px-4 py-3 outline-none
@@ -347,17 +377,17 @@ export default function MyExportsPage() {
                       <input
                         type="number"
                         value={
-                          editForm.availableQuantity
+                          editForm.quantity || ""
                         }
                         onChange={(e) =>
                           handleEditChange(
-                            "availableQuantity",
+                            "quantity",
                             parseInt(
                               e.target.value
                             )
                           )
                         }
-                        placeholder="Available Quantity"
+                        placeholder="Quantity"
                         className="
                           rounded-2xl border border-slate-300
                           px-4 py-3 outline-none
@@ -402,20 +432,18 @@ export default function MyExportsPage() {
                       {/* COUNTRY */}
                       <div className="mb-4 flex items-center justify-between">
                         <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
-                          {
-                            product.originCountry
-                          }
+                          {category}
                         </span>
 
-                        <div className="flex items-center gap-1 rounded-full bg-yellow-50 px-3 py-2 text-sm font-semibold text-yellow-700">
-                          <FaStar />
-                          {product.rating || 0}
+                        <div className="rounded-full bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700">
+                          Qty:{" "}
+                          {quantity}
                         </div>
                       </div>
 
                       {/* NAME */}
                       <h2 className="line-clamp-2 text-2xl font-black leading-snug">
-                        {product.name}
+                        {productName}
                       </h2>
 
                       {/* DESCRIPTION */}
@@ -431,10 +459,7 @@ export default function MyExportsPage() {
                         </p>
 
                         <h3 className="mt-1 text-3xl font-black text-blue-600">
-                          $
-                          {product.price?.toFixed(
-                            2
-                          )}
+                          {unitPrice.toFixed(2)} {currency}
                         </h3>
                       </div>
 
@@ -459,7 +484,7 @@ export default function MyExportsPage() {
                         <button
                           onClick={() =>
                             handleDelete(
-                              product.id
+                              product._id
                             )
                           }
                           className="
@@ -477,7 +502,8 @@ export default function MyExportsPage() {
                   )}
                 </div>
               </motion.div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           /* EMPTY STATE */

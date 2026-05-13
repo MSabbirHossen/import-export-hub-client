@@ -215,7 +215,7 @@ export default function HomePage() {
           <div className="grid auto-rows-fr grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
               <ProductCard
-                key={product.id}
+                key={product._id}
                 product={product}
               />
             ))}

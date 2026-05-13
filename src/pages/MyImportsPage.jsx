@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 
 import {
   FaBoxOpen,
-  FaStar,
   FaTrash,
   FaArrowRight,
 } from "react-icons/fa";
@@ -145,9 +144,36 @@ export default function MyImportsPage() {
       <section className="container mx-auto px-4 py-16">
         {imports.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {imports.map((item) => (
+            {imports.map((item) => {
+              const product =
+                item?.productData ||
+                (typeof item?.productId === "object" ? item.productId : {});
+              const productName =
+                product?.productName ||
+                item?.productName ||
+                product?.name ||
+                "Unnamed Product";
+              const unitPrice = Number(
+                product?.unitPrice ??
+                  item?.productPrice ??
+                  product?.price ??
+                  0
+              );
+              const currency = product?.currency || item?.currency || "USD";
+              const category =
+                product?.category || item?.category || "Uncategorized";
+              const imageSrc =
+                product?.images?.[0] ||
+                product?.image ||
+                DEFAULT_PRODUCT_IMAGE;
+              const productId =
+                typeof item?.productId === "object"
+                  ? item.productId?._id
+                  : item?.productId;
+
+              return (
               <motion.div
-                key={item.id}
+                key={item?._id || item?.id}
                 whileHover={{ y: -5 }}
                 className="
                   overflow-hidden rounded-[2rem]
@@ -158,13 +184,8 @@ export default function MyImportsPage() {
                 {/* IMAGE */}
                 <div className="h-64 overflow-hidden bg-slate-100">
                   <img
-                    src={
-                      item.productData?.image ||
-                      DEFAULT_PRODUCT_IMAGE
-                    }
-                    alt={
-                      item.productData?.name
-                    }
+                    src={imageSrc}
+                    alt={productName}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -173,24 +194,18 @@ export default function MyImportsPage() {
                 <div className="flex h-[420px] flex-col p-6">
                   {/* TITLE */}
                   <h2 className="line-clamp-2 text-2xl font-black">
-                    {
-                      item.productData?.name
-                    }
+                    {productName}
                   </h2>
 
                   {/* META */}
                   <div className="mt-4 flex items-center justify-between">
                     <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
-                      {
-                        item.productData
-                          ?.originCountry
-                      }
+                      {category}
                     </span>
 
-                    <div className="flex items-center gap-1 rounded-full bg-yellow-50 px-3 py-2 text-sm font-semibold text-yellow-700">
-                      <FaStar />
-                      {item.productData
-                        ?.rating || 0}
+                    <div className="rounded-full bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700">
+                      Qty:{" "}
+                      {item?.quantity || 0}
                     </div>
                   </div>
 
@@ -201,10 +216,7 @@ export default function MyImportsPage() {
                     </p>
 
                     <h3 className="text-2xl font-black text-blue-600">
-                      $
-                      {item.productData?.price?.toFixed(
-                        2
-                      )}
+                      {unitPrice.toFixed(2)} {currency}
                     </h3>
                   </div>
 
@@ -228,10 +240,11 @@ export default function MyImportsPage() {
                     <p className="text-xl font-black">
                       $
                       {(
-                        (item.productData
-                          ?.price || 0) *
-                        item.quantity
+                        unitPrice *
+                        (item?.quantity || 0)
                       ).toFixed(2)}
+                      {" "}
+                      {currency}
                     </p>
                   </div>
 
@@ -247,7 +260,7 @@ export default function MyImportsPage() {
                   {/* ACTIONS */}
                   <div className="mt-auto flex gap-3 pt-6">
                     <Link
-                      to={`/product/${item.productId}`}
+                      to={`/product/${productId || ""}`}
                       className="
                         flex-1 rounded-2xl
                         bg-slate-900 px-5 py-3
@@ -274,7 +287,8 @@ export default function MyImportsPage() {
                   </div>
                 </div>
               </motion.div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           /* EMPTY STATE */

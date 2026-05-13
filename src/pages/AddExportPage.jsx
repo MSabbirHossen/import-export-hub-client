@@ -8,8 +8,6 @@ import { useAuth } from "../context/AuthContext";
 
 import { useProducts } from "../hooks/useProducts";
 
-import { COUNTRIES } from "../utils/constants";
-
 import {
   showSuccess,
   showError,
@@ -25,12 +23,13 @@ export default function AddExportPage() {
 
   const [formData, setFormData] =
     useState({
-      name: "",
+      productName: "",
       image: "",
-      price: "",
-      originCountry: "",
-      rating: "5",
-      availableQuantity: "",
+      unitPrice: "",
+      currency: "USD",
+      category: "",
+      quantity: "",
+      unit: "pcs",
       description: "",
     });
 
@@ -60,11 +59,11 @@ export default function AddExportPage() {
     e.preventDefault();
 
     if (
-      !formData.name ||
+      !formData.productName ||
       !formData.image ||
-      !formData.price ||
-      !formData.originCountry ||
-      !formData.availableQuantity
+      !formData.unitPrice ||
+      !formData.category ||
+      !formData.quantity
     ) {
       showError(
         "Please fill all required fields"
@@ -75,19 +74,17 @@ export default function AddExportPage() {
     try {
       await addProduct(
         {
-          name: formData.name,
-          image: formData.image,
-          price: parseFloat(
-            formData.price
+          productName: formData.productName,
+          images: [formData.image],
+          unitPrice: parseFloat(
+            formData.unitPrice
           ),
-          originCountry:
-            formData.originCountry,
-          rating: parseFloat(
-            formData.rating
+          currency: formData.currency || "USD",
+          category: formData.category,
+          quantity: parseInt(
+            formData.quantity
           ),
-          availableQuantity: parseInt(
-            formData.availableQuantity
-          ),
+          unit: formData.unit || "unit",
           description:
             formData.description,
         },
@@ -174,9 +171,9 @@ export default function AddExportPage() {
             {/* NAME */}
             <input
               type="text"
-              name="name"
+              name="productName"
               placeholder="Product Name *"
-              value={formData.name}
+              value={formData.productName}
               onChange={handleChange}
               className="
                 w-full rounded-2xl border
@@ -213,13 +210,13 @@ export default function AddExportPage() {
               </div>
             )}
 
-            {/* PRICE + COUNTRY */}
+            {/* PRICE + CATEGORY */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <input
                 type="number"
-                name="price"
-                placeholder="Price $ *"
-                value={formData.price}
+                name="unitPrice"
+                placeholder="Unit Price *"
+                value={formData.unitPrice}
                 onChange={handleChange}
                 className="
                   rounded-2xl border border-slate-300
@@ -229,11 +226,11 @@ export default function AddExportPage() {
                 "
               />
 
-              <select
-                name="originCountry"
-                value={
-                  formData.originCountry
-                }
+              <input
+                type="text"
+                name="category"
+                placeholder="Category *"
+                value={formData.category}
                 onChange={handleChange}
                 className="
                   rounded-2xl border border-slate-300
@@ -241,32 +238,17 @@ export default function AddExportPage() {
                   focus:border-blue-500
                   focus:ring-4 focus:ring-blue-100
                 "
-              >
-                <option value="">
-                  Select Country
-                </option>
-
-                {COUNTRIES.map(
-                  (country) => (
-                    <option
-                      key={country}
-                      value={country}
-                    >
-                      {country}
-                    </option>
-                  )
-                )}
-              </select>
+              />
             </div>
 
-            {/* QUANTITY + RATING */}
+            {/* QUANTITY + CURRENCY */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <input
                 type="number"
-                name="availableQuantity"
+                name="quantity"
                 placeholder="Quantity *"
                 value={
-                  formData.availableQuantity
+                  formData.quantity
                 }
                 onChange={handleChange}
                 className="
@@ -278,12 +260,10 @@ export default function AddExportPage() {
               />
 
               <input
-                type="number"
-                name="rating"
-                min="0"
-                max="5"
-                step="0.1"
-                value={formData.rating}
+                type="text"
+                name="currency"
+                placeholder="Currency"
+                value={formData.currency}
                 onChange={handleChange}
                 className="
                   rounded-2xl border border-slate-300
@@ -293,6 +273,22 @@ export default function AddExportPage() {
                 "
               />
             </div>
+
+            {/* UNIT */}
+            <input
+              type="text"
+              name="unit"
+              placeholder="Unit"
+              value={formData.unit}
+              onChange={handleChange}
+              className="
+                w-full rounded-2xl border
+                border-slate-300 px-4 py-3
+                outline-none transition
+                focus:border-blue-500
+                focus:ring-4 focus:ring-blue-100
+              "
+            />
 
             {/* DESCRIPTION */}
             <textarea

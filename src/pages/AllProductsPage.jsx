@@ -29,7 +29,7 @@ export default function AllProductsPage() {
   useEffect(() => {
     document.title = "Products | ImportHub";
 
-    fetchProducts();
+    fetchProducts(1, 100);
   }, []);
 
   // ======================================================
@@ -161,7 +161,7 @@ export default function AllProductsPage() {
                 {filteredProducts.map(
                   (product) => (
                     <ProductCard
-                      key={product.id}
+                      key={product._id}
                       product={product}
                     />
                   )

@@ -12,6 +12,7 @@ import {
 } from "firebase/auth";
 import { auth, db } from "../config/firebase";
 import { doc, setDoc, getDoc } from "firebase/firestore";
+import { userAPI } from "../utils/api";
 
 const AuthContext = createContext();
 
@@ -68,6 +69,12 @@ export function AuthProvider({ children }) {
         createdAt: new Date(),
       });
 
+      await userAPI.register({
+        displayName: name,
+        photoURL,
+        role: "both",
+      });
+
       return result.user;
     } catch (err) {
       setError(err.message);
@@ -107,6 +114,12 @@ export function AuthProvider({ children }) {
           createdAt: new Date(),
         });
       }
+
+      await userAPI.register({
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+        role: "both",
+      });
 
       return user;
     } catch (err) {

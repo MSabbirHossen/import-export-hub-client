@@ -9,13 +9,13 @@ export function useProducts() {
   const [error, setError] = useState(null);
 
   // Fetch all products from Backend API
-  const fetchProducts = useCallback(async (page = 1, limit = 10) => {
+  const fetchProducts = useCallback(async (page = 1, limit = 100) => {
     try {
       setLoading(true);
       setError(null);
       const response = await productAPI.getAll(page, limit);
-      // Handle both direct array and paginated response
-      const productsData = Array.isArray(response) ? response : response.data || [];
+      // Response is: { data: [...products], pagination: {...} }
+      const productsData = response?.data || [];
       setProducts(productsData);
       return productsData;
     } catch (err) {
@@ -34,7 +34,8 @@ export function useProducts() {
       setLoading(true);
       setError(null);
       const response = await productAPI.getLatest();
-      const productsData = Array.isArray(response) ? response : response.data || [];
+      // Response is: { data: [...products], pagination: {...} }
+      const productsData = response?.data || [];
       return productsData;
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message;
@@ -52,7 +53,8 @@ export function useProducts() {
       setLoading(true);
       setError(null);
       const response = await productAPI.getMyProducts();
-      const productsData = Array.isArray(response) ? response : response.data || [];
+      // Response is: { data: [...products], pagination: {...} }
+      const productsData = response?.data || [];
       return productsData;
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message;
@@ -70,7 +72,8 @@ export function useProducts() {
       setLoading(true);
       setError(null);
       const response = await productAPI.search(query);
-      const productsData = Array.isArray(response) ? response : response.data || [];
+      // Response is: { data: [...products], pagination: {...} }
+      const productsData = response?.data || [];
       return productsData;
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message;
@@ -88,6 +91,7 @@ export function useProducts() {
       setLoading(true);
       setError(null);
       const response = await productAPI.getById(productId);
+      // For single resource, response will be the full response or just the product
       return response.data || response;
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message;
@@ -108,6 +112,7 @@ export function useProducts() {
         ...productData,
         exporterId: userId,
       });
+      // Response will have the created product
       const newProduct = response.data || response;
       setProducts([newProduct, ...products]);
       return newProduct;

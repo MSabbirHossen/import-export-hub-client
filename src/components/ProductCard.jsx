@@ -7,6 +7,16 @@ import { FaStar } from "react-icons/fa";
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
 
 export default function ProductCard({ product }) {
+  const productName =
+    product?.productName || product?.name || "Unnamed Product";
+  const unitPrice = Number(product?.unitPrice ?? product?.price ?? 0);
+  const currency = product?.currency || "USD";
+  const quantity = product?.quantity ?? product?.availableQuantity ?? 0;
+  const category = product?.category || "Uncategorized";
+  const imageSrc =
+    product?.images?.[0] || product?.image || DEFAULT_PRODUCT_IMAGE;
+  const productId = product?._id || product?.id;
+
   return (
     <div
       className="
@@ -19,11 +29,8 @@ export default function ProductCard({ product }) {
       {/* IMAGE */}
       <div className="relative h-56 overflow-hidden bg-slate-100">
         <img
-          src={
-            product.image ||
-            DEFAULT_PRODUCT_IMAGE
-          }
-          alt={product.name}
+          src={imageSrc}
+          alt={productName}
           className="
             h-full w-full object-cover
             transition-transform duration-500
@@ -34,7 +41,7 @@ export default function ProductCard({ product }) {
         {/* STOCK BADGE */}
         <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
           Stock:{" "}
-          {product.availableQuantity || 0}
+          {quantity}
         </span>
       </div>
 
@@ -42,20 +49,20 @@ export default function ProductCard({ product }) {
       <div className="flex flex-col gap-4 p-5">
         {/* TITLE */}
         <h2 className="line-clamp-2 text-lg font-black leading-snug">
-          {product.name}
+          {productName}
         </h2>
 
         {/* META */}
         <div className="flex items-center justify-between">
           {/* COUNTRY */}
           <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            {product.originCountry}
+            {category}
           </span>
 
           {/* RATING */}
           <div className="flex items-center gap-1 text-sm font-semibold text-slate-700">
             <FaStar className="text-yellow-400" />
-            {product.rating || 0}
+            {product?.rating || 0}
           </div>
         </div>
 
@@ -67,9 +74,7 @@ export default function ProductCard({ product }) {
             </p>
 
             <p className="text-xl font-black text-blue-600">
-              $
-              {product.price?.toFixed(2) ||
-                "0.00"}
+              {unitPrice.toFixed(2)} {currency}
             </p>
           </div>
 
@@ -82,7 +87,7 @@ export default function ProductCard({ product }) {
 
         {/* CTA */}
         <Link
-          to={`/product/${product.id}`}
+          to={`/product/${productId || ""}`}
           className="
             mt-2 w-full rounded-2xl
             bg-slate-900 py-3 text-center

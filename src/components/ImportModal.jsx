@@ -43,7 +43,7 @@ export default function ImportModal({
     let val = parseInt(e.target.value) || 1;
 
     const max =
-      product?.availableQuantity || 0;
+      product?.quantity ?? product?.availableQuantity ?? 0;
 
     if (val > max) val = max;
 
@@ -77,13 +77,12 @@ export default function ImportModal({
 
       await addImport(
         user.uid,
-        product.id,
-        product,
-        quantity
+        product?._id,
+        { ...product, quantity }
       );
 
-      await updateAvailableQuantity(
-        product.id,
+      await updateAvailableQuantity?.(
+        product?._id,
         quantity
       );
 
@@ -105,8 +104,15 @@ export default function ImportModal({
 
   if (!isOpen || !product) return null;
 
+  const productName =
+    product?.productName || product?.name || "Unnamed Product";
+  const unitPrice = Number(product?.unitPrice ?? product?.price ?? 0);
+  const currency = product?.currency || "USD";
+  const availableQuantity =
+    product?.quantity ?? product?.availableQuantity ?? 0;
+
   const total =
-    (product.price || 0) * quantity;
+    unitPrice * quantity;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
@@ -136,12 +142,12 @@ export default function ImportModal({
             </p>
 
             <p className="font-bold">
-              {product.name}
+              {productName}
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
-              ${product.price?.toFixed(2)} per
-              unit
+              {unitPrice.toFixed(2)} {currency} per{" "}
+              {product?.unit || "unit"}
             </p>
           </div>
 
@@ -154,9 +160,7 @@ export default function ImportModal({
             <input
               type="number"
               min="1"
-              max={
-                product.availableQuantity
-              }
+              max={availableQuantity}
               value={quantity}
               onChange={handleQty}
               className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
@@ -164,7 +168,7 @@ export default function ImportModal({
 
             <p className="mt-2 text-xs text-slate-500">
               Available:{" "}
-              {product.availableQuantity}
+              {availableQuantity}
             </p>
           </div>
 
@@ -177,10 +181,7 @@ export default function ImportModal({
             <div className="mt-3 flex justify-between text-sm">
               <span>Subtotal</span>
               <span>
-                $
-                {(
-                  product.price || 0
-                ).toFixed(2)}
+                {unitPrice.toFixed(2)} {currency}
               </span>
             </div>
 
@@ -192,7 +193,7 @@ export default function ImportModal({
             <div className="mt-4 border-t pt-3 flex justify-between text-lg font-black">
               <span>Total</span>
               <span className="text-blue-600">
-                ${total.toFixed(2)}
+                {total.toFixed(2)} {currency}
               </span>
             </div>
           </div>
@@ -213,8 +214,7 @@ export default function ImportModal({
               disabled={
                 loading ||
                 quantity >
-                  (product.availableQuantity ||
-                    0)
+                  availableQuantity
               }
               className="flex-1 rounded-2xl bg-slate-900 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
             >

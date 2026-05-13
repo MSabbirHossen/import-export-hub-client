@@ -88,7 +88,11 @@ export const truncateText = (text, maxLength = 50) => {
 
 // Array utilities
 export const searchByName = (items, searchTerm) => {
-  return items.filter((item) =>
-    item.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const normalizedSearch = searchTerm.toLowerCase();
+
+  return items.filter((item) => {
+    const name = item?.productName || item?.name || "";
+
+    return name.toLowerCase().includes(normalizedSearch);
+  });
 };

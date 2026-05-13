@@ -3,6 +3,7 @@
 // and global error handling
 
 import axios from "axios";
+import { auth } from "../config/firebase";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -21,15 +22,14 @@ const api = axios.create({
 api.interceptors.request.use(
   async (config) => {
     try {
-      const userStr = localStorage.getItem("user");
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        if (user.token) {
-          config.headers.Authorization = `Bearer ${user.token}`;
-        }
+      const currentUser = auth.currentUser;
+
+      if (currentUser) {
+        const token = await currentUser.getIdToken();
+        config.headers.Authorization = `Bearer ${token}`;
       }
     } catch (error) {
-      console.error("Error reading user from localStorage:", error);
+      console.error("Error attaching Firebase auth token:", error);
     }
     return config;
   },
@@ -42,7 +42,24 @@ api.interceptors.request.use(
 // Response interceptor - handles errors and token expiration
 api.interceptors.response.use(
   (response) => {
-    // Return response data directly for cleaner syntax
+    // API returns: { status, message, data: {...}, timestamp }
+    // For paginated responses: { status, message, data: { data: [...], pagination: {...} }, timestamp }
+    // For single resource: { status, message, data: {...product}, timestamp }
+
+    const { data } = response.data;
+
+    // Check if this is a paginated response
+    if (
+      data &&
+      typeof data === "object" &&
+      "data" in data &&
+      "pagination" in data
+    ) {
+      // Paginated response: return { data: [...], pagination: {...} }
+      return data;
+    }
+
+    // For single resource or error responses, return the full response
     return response.data;
   },
   (error) => {
@@ -82,7 +99,7 @@ export const productAPI = {
     api.get("/products/all", { params: { page, limit } }),
 
   // Search products by query (public)
-  search: (query) => api.get("/products/search", { params: { q: query } }),
+  search: (query) => api.get("/products/search", { params: { query } }),
 
   // Get single product by ID (public)
   getById: (productId) => api.get(`/products/${productId}`),
@@ -104,13 +121,13 @@ export const productAPI = {
 // Import API Endpoints
 export const importAPI = {
   // Get all imports for user (protected)
-  getAll: () => api.get("/imports"),
+  getAll: () => api.get("/imports/my-imports"),
 
   // Get single import by ID (protected)
   getById: (importId) => api.get(`/imports/${importId}`),
 
   // Create new import request (protected)
-  create: (importData) => api.post("/imports", importData),
+  create: (importData) => api.post("/imports/add", importData),
 
   // Update import status (protected)
   update: (importId, importData) => api.put(`/imports/${importId}`, importData),
@@ -119,19 +136,22 @@ export const importAPI = {
   delete: (importId) => api.delete(`/imports/${importId}`),
 
   // Get imports for a product
-  getByProductId: (productId) => api.get("/imports", { params: { productId } }),
+  getByProductId: (productId) => api.get(`/imports/product/${productId}`),
 };
 
 // User API Endpoints
 export const userAPI = {
   // Get user profile (protected)
-  getProfile: () => api.get("/users/profile"),
+  getProfile: () => api.get("/users/db-profile"),
+
+  // Get Firebase-authenticated user payload (protected)
+  getFirebaseProfile: () => api.get("/users/profile"),
 
   // Update user profile (protected)
-  updateProfile: (userData) => api.put("/users/profile", userData),
+  updateProfile: (userData) => api.post("/users/save-profile", userData),
 
   // Register new user (public - but requires Firebase token)
-  register: (userData) => api.post("/users/register", userData),
+  register: (userData) => api.post("/users/save-profile", userData),
 };
 
 // Analytics API Endpoints

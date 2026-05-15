@@ -2,8 +2,8 @@
 
 A modern, full-stack web application for global import and export marketplace management. Buy and sell products worldwide with a clean, intuitive interface.
 
-**Live Site:** [Deploy on Netlify/Vercel]  
-**GitHub Repository:** [Your GitHub Link]
+**Live Site:** [[Deploy on Vercel](https://import-export-hub-client.vercel.app/)]  
+**GitHub Repository:** [[Import Export Hub GitHub Link](https://github.com/MSabbirHossen/import-export-hub-client.git)]
 
 ---
 

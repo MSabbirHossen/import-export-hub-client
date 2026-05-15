@@ -3,6 +3,16 @@
 import { useState, useCallback } from "react";
 import { productAPI } from "../utils/api";
 
+const getApiErrorMessage = (err, fallback = "Something went wrong") => {
+  const errors = err.response?.data?.errors;
+
+  if (Array.isArray(errors) && errors.length > 0) {
+    return errors.join(", ");
+  }
+
+  return err.response?.data?.message || err.message || fallback;
+};
+
 export function useProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -19,7 +29,7 @@ export function useProducts() {
       setProducts(productsData);
       return productsData;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
       console.error("❌ Error fetching products:", err);
       return [];
@@ -38,7 +48,7 @@ export function useProducts() {
       const productsData = response?.data || [];
       return productsData;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
       console.error("❌ Error fetching latest products:", err);
       return [];
@@ -57,7 +67,7 @@ export function useProducts() {
       const productsData = response?.data || [];
       return productsData;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
       console.error("❌ Error fetching exporter products:", err);
       return [];
@@ -76,7 +86,7 @@ export function useProducts() {
       const productsData = response?.data || [];
       return productsData;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
       console.error("❌ Error searching products:", err);
       return [];
@@ -94,7 +104,7 @@ export function useProducts() {
       // For single resource, response will be the full response or just the product
       return response.data || response;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
       console.error("❌ Error fetching product:", err);
       return null;
@@ -117,7 +127,7 @@ export function useProducts() {
       setProducts([newProduct, ...products]);
       return newProduct;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err, "Error adding product");
       setError(errorMsg);
       console.error("❌ Error adding product:", err);
       throw err;
@@ -138,7 +148,7 @@ export function useProducts() {
       setProducts(products.map(p => p._id === productId ? updatedProduct : p));
       return updatedProduct;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err, "Error updating product");
       setError(errorMsg);
       console.error("❌ Error updating product:", err);
       throw err;
@@ -155,7 +165,7 @@ export function useProducts() {
       await productAPI.delete(productId);
       setProducts(products.filter(p => p._id !== productId));
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
       console.error("❌ Error deleting product:", err);
       throw err;

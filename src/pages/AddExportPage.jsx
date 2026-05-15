@@ -28,8 +28,10 @@ export default function AddExportPage() {
       unitPrice: "",
       currency: "USD",
       category: "",
+      originCountry: "",
       quantity: "",
       unit: "pcs",
+      rating: "0",
       description: "",
     });
 
@@ -63,6 +65,7 @@ export default function AddExportPage() {
       !formData.image ||
       !formData.unitPrice ||
       !formData.category ||
+      !formData.originCountry ||
       !formData.quantity
     ) {
       showError(
@@ -74,16 +77,19 @@ export default function AddExportPage() {
     try {
       await addProduct(
         {
+          name: formData.productName,
           productName: formData.productName,
+          image: formData.image,
           images: [formData.image],
-          unitPrice: parseFloat(
-            formData.unitPrice
-          ),
-          currency: formData.currency || "USD",
+          price: parseFloat(formData.unitPrice),
+          unitPrice: parseFloat(formData.unitPrice),
+          originCountry: formData.originCountry,
+          country: formData.originCountry,
+          rating: parseFloat(formData.rating || 0),
           category: formData.category,
-          quantity: parseInt(
-            formData.quantity
-          ),
+          availableQuantity: parseInt(formData.quantity),
+          quantity: parseInt(formData.quantity),
+          currency: formData.currency || "USD",
           unit: formData.unit || "unit",
           description:
             formData.description,
@@ -97,7 +103,13 @@ export default function AddExportPage() {
 
       navigate("/my-exports");
     } catch (error) {
-      showError(error.message);
+      const errors = error.response?.data?.errors;
+      const message =
+        Array.isArray(errors) && errors.length > 0
+          ? errors.join(", ")
+          : error.response?.data?.message || error.message;
+
+      showError(message);
     }
   };
 
@@ -241,8 +253,22 @@ export default function AddExportPage() {
               />
             </div>
 
-            {/* QUANTITY + CURRENCY */}
+            {/* ORIGIN + QUANTITY */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <input
+                type="text"
+                name="originCountry"
+                placeholder="Origin Country *"
+                value={formData.originCountry}
+                onChange={handleChange}
+                className="
+                  rounded-2xl border border-slate-300
+                  px-4 py-3 outline-none
+                  focus:border-blue-500
+                  focus:ring-4 focus:ring-blue-100
+                "
+              />
+
               <input
                 type="number"
                 name="quantity"
@@ -250,6 +276,26 @@ export default function AddExportPage() {
                 value={
                   formData.quantity
                 }
+                onChange={handleChange}
+                className="
+                  rounded-2xl border border-slate-300
+                  px-4 py-3 outline-none
+                  focus:border-blue-500
+                  focus:ring-4 focus:ring-blue-100
+                "
+              />
+            </div>
+
+            {/* RATING + CURRENCY */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <input
+                type="number"
+                name="rating"
+                placeholder="Rating (0-5)"
+                min="0"
+                max="5"
+                step="0.1"
+                value={formData.rating}
                 onChange={handleChange}
                 className="
                   rounded-2xl border border-slate-300

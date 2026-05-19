@@ -13,6 +13,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { showError, showSuccess } from "../utils/helpers";
+import { useLocation } from "react-router";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -22,7 +23,7 @@ export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
 
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
 
   useEffect(() => {
     document.title = "Login | ImportHub";
@@ -47,9 +48,8 @@ export default function LoginPage() {
 
       showSuccess("Login successful!");
 
-      const from = searchParams.get("from") || "/";
-
-      navigate(from);
+      const from = location.state?.from?.pathname || "/";
+      navigate(from, { replace: true });
     } catch (error) {
       showError(error.message);
     } finally {
@@ -69,9 +69,8 @@ export default function LoginPage() {
 
       showSuccess("Google login successful!");
 
-      const from = searchParams.get("from") || "/";
-
-      navigate(from);
+      const from = location.state?.from?.pathname || "/";
+      navigate(from, { replace: true });
     } catch (error) {
       showError(error.message);
     } finally {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 
 import { motion } from "framer-motion";
 
@@ -30,6 +30,7 @@ export default function RegisterPage() {
   const { register, loginWithGoogle } = useAuth();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     document.title = "Create Account | ImportHub";
@@ -84,7 +85,8 @@ export default function RegisterPage() {
 
       showSuccess("Registration successful!");
 
-      navigate("/");
+      const from = location.state?.from?.pathname || "/";
+      navigate(from, { replace: true });
     } catch (error) {
       showError(error.message);
     } finally {
@@ -104,7 +106,8 @@ export default function RegisterPage() {
 
       showSuccess("Google registration successful!");
 
-      navigate("/");
+      const from = location.state?.from?.pathname || "/";
+      navigate(from, { replace: true });
     } catch (error) {
       showError(error.message);
     } finally {

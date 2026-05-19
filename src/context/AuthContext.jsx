@@ -69,6 +69,9 @@ export function AuthProvider({ children }) {
         createdAt: new Date(),
       });
 
+      // Ensure token is issued and ready before calling backend
+      await result.user.getIdToken(true);
+
       await userAPI.register({
         displayName: name,
         photoURL,
@@ -114,6 +117,9 @@ export function AuthProvider({ children }) {
           createdAt: new Date(),
         });
       }
+
+      // Ensure token is issued and ready before calling backend
+      await user.getIdToken(true);
 
       await userAPI.register({
         displayName: user.displayName,

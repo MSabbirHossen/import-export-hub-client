@@ -125,6 +125,9 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
 
   const total = unitPrice * quantity;
 
+  const inputClass =
+    "auth-input mt-2 w-full rounded-2xl border border-base-300 bg-base-100 px-4 py-3 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10";
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
@@ -134,14 +137,16 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
     >
       {/* MODAL CARD */}
       <div
-        className="w-full max-w-md rounded-3xl bg-white shadow-2xl"
+        className="w-full max-w-md rounded-3xl border border-base-300 bg-base-100 shadow-2xl"
         tabIndex={-1}
       >
         {/* HEADER */}
-        <div className="border-b border-slate-200 p-6">
-          <h2 className="text-xl font-black">Import Product</h2>
+        <div className="border-b border-base-300 p-6">
+          <h2 id="import-modal-title" className="text-xl font-black">
+            Import Product
+          </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-base-content/60">
             Confirm quantity and proceed with import
           </p>
         </div>
@@ -149,40 +154,44 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
         {/* BODY */}
         <form onSubmit={handleImport} className="space-y-6 p-6">
           {/* PRODUCT INFO */}
-          <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-sm text-slate-500">Product</p>
+          <div className="rounded-2xl bg-base-200 p-4">
+            <p className="text-sm text-base-content/60">Product</p>
 
             <p className="font-bold">{productName}</p>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-base-content/60">
               {unitPrice.toFixed(2)} {currency} per {product?.unit || "unit"}
             </p>
           </div>
 
           {/* QUANTITY */}
           <div>
-            <label className="text-sm font-semibold text-slate-700">
+            <label
+              htmlFor="import-quantity"
+              className="text-sm font-semibold text-base-content"
+            >
               Quantity
             </label>
 
             <input
+              id="import-quantity"
               type="number"
               min="1"
               max={availableQuantity}
               value={quantity}
               onChange={handleQty}
               ref={qtyRef}
-              className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+              className={inputClass}
             />
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-base-content/60">
               Available: {availableQuantity}
             </p>
           </div>
 
           {/* SUMMARY */}
-          <div className="rounded-2xl border border-slate-200 p-4">
-            <p className="text-sm text-slate-500">Order Summary</p>
+          <div className="rounded-2xl border border-base-300 p-4">
+            <p className="text-sm text-base-content/60">Order Summary</p>
 
             <div className="mt-3 flex justify-between text-sm">
               <span>Subtotal</span>
@@ -196,9 +205,9 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
               <span>{quantity}</span>
             </div>
 
-            <div className="mt-4 border-t pt-3 flex justify-between text-lg font-black">
+            <div className="mt-4 flex justify-between border-t pt-3 text-lg font-black">
               <span>Total</span>
-              <span className="text-blue-600">
+              <span className="text-primary">
                 {total.toFixed(2)} {currency}
               </span>
             </div>
@@ -209,7 +218,7 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-2xl border border-slate-200 py-3 font-semibold text-slate-600 hover:bg-slate-100"
+              className="btn btn-outline flex-1 rounded-2xl py-3 font-semibold"
               disabled={loading}
             >
               Cancel
@@ -218,7 +227,7 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
             <button
               type="submit"
               disabled={loading || quantity > availableQuantity}
-              className="flex-1 rounded-2xl bg-slate-900 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="btn btn-primary flex-1 rounded-2xl py-3 font-semibold disabled:opacity-50"
             >
               {loading ? "Processing..." : "Confirm Import"}
             </button>

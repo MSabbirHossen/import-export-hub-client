@@ -16,10 +16,22 @@ import { useAuth } from "../context/AuthContext";
 
 import { showError, showSuccess, validatePassword } from "../utils/helpers";
 
+const inputClass =
+  "auth-input w-full rounded-2xl border border-base-300 bg-base-100 px-5 py-4 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
+
+const getRedirectPath = (state) => {
+  const from = state?.from;
+
+  if (!from) return "/";
+
+  return `${from.pathname || "/"}${from.search || ""}${from.hash || ""}`;
+};
+
 export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoURL, setPhotoURL] = useState("");
+  const [role, setRole] = useState("importer");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -85,7 +97,7 @@ export default function RegisterPage() {
 
       showSuccess("Registration successful!");
 
-      const from = location.state?.from?.pathname || "/";
+      const from = getRedirectPath(location.state);
       navigate(from, { replace: true });
     } catch (error) {
       showError(error.message);
@@ -106,7 +118,7 @@ export default function RegisterPage() {
 
       showSuccess("Google registration successful!");
 
-      const from = location.state?.from?.pathname || "/";
+      const from = getRedirectPath(location.state);
       navigate(from, { replace: true });
     } catch (error) {
       showError(error.message);
@@ -116,17 +128,17 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-base-100 text-base-content">
       <div className="grid min-h-screen lg:grid-cols-2">
         {/* ================================================= */}
         {/* LEFT SIDE */}
         {/* ================================================= */}
 
-        <section className="relative hidden overflow-hidden border-r border-slate-200 bg-white lg:flex">
+        <section className="relative hidden overflow-hidden border-r border-base-300 bg-base-200 lg:flex">
           {/* Glow */}
-          <div className="absolute left-1/2 top-0 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-blue-100 blur-3xl opacity-50"></div>
+          <div className="absolute left-1/2 top-0 h-112.5 w-112.5 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl opacity-50"></div>
 
-          <div className="relative flex w-full flex-col justify-between p-14">
+          <div className="relative flex w-full flex-col justify-between p-14 text-base-content">
             {/* LOGO */}
             <Link to="/" className="inline-flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
@@ -136,7 +148,9 @@ export default function RegisterPage() {
               <div>
                 <h2 className="text-2xl font-black">ImportHub</h2>
 
-                <p className="text-sm text-slate-500">Global Trade Platform</p>
+                <p className="text-sm text-base-content/60">
+                  Global Trade Platform
+                </p>
               </div>
             </Link>
 
@@ -151,7 +165,7 @@ export default function RegisterPage() {
                   opacity: 1,
                   y: 0,
                 }}
-                className="mb-5 inline-flex rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
+                className="mb-5 inline-flex rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary"
               >
                 Join the Future of Trade
               </motion.p>
@@ -166,10 +180,10 @@ export default function RegisterPage() {
                   y: 0,
                 }}
                 transition={{ delay: 0.1 }}
-                className="text-5xl font-black leading-tight"
+                className="text-5xl font-black leading-tight text-base-content"
               >
                 Build Your
-                <span className="block text-blue-600">Global Business</span>
+                <span className="block text-primary">Global Business</span>
               </motion.h1>
 
               <motion.p
@@ -182,7 +196,7 @@ export default function RegisterPage() {
                   y: 0,
                 }}
                 transition={{ delay: 0.2 }}
-                className="mt-8 text-lg leading-relaxed text-slate-600"
+                className="mt-8 text-lg leading-relaxed text-base-content/70"
               >
                 Start selling internationally, connect with trusted buyers, and
                 expand your trade network.
@@ -198,7 +212,7 @@ export default function RegisterPage() {
                   <div>
                     <h3 className="font-bold">International Reach</h3>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-base-content/60">
                       Reach thousands of buyers across global markets.
                     </p>
                   </div>
@@ -212,7 +226,7 @@ export default function RegisterPage() {
                   <div>
                     <h3 className="font-bold">Safe & Secure</h3>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-base-content/60">
                       Protected authentication and secure transactions.
                     </p>
                   </div>
@@ -247,13 +261,15 @@ export default function RegisterPage() {
 
             {/* HEADER */}
             <div>
-              <p className="font-semibold uppercase tracking-[0.2em] text-blue-600">
+              <p className="font-semibold uppercase tracking-[0.2em] text-primary">
                 Create Account
               </p>
 
-              <h1 className="mt-3 text-4xl font-black">Join ImportHub today</h1>
+              <h1 className="mt-3 text-4xl font-black text-base-content">
+                Join ImportHub today
+              </h1>
 
-              <p className="mt-4 text-slate-600">
+              <p className="mt-4 text-base-content/70">
                 Create your account and start trading globally.
               </p>
             </div>
@@ -262,102 +278,135 @@ export default function RegisterPage() {
             <form onSubmit={handleRegister} className="mt-10 space-y-6">
               {/* NAME */}
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="register-name"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Full Name
                 </label>
 
                 <input
+                  id="register-name"
                   type="text"
                   placeholder="Enter your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="
-                    w-full rounded-2xl border border-slate-300
-                    bg-white px-5 py-4
-                    outline-none transition
-                    focus:border-blue-500
-                    focus:ring-4 focus:ring-blue-100
-                  "
+                  className={inputClass}
                   required
                 />
               </div>
 
               {/* EMAIL */}
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="register-email"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Email Address
                 </label>
 
                 <input
+                  id="register-email"
                   type="email"
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="
-                    w-full rounded-2xl border border-slate-300
-                    bg-white px-5 py-4
-                    outline-none transition
-                    focus:border-blue-500
-                    focus:ring-4 focus:ring-blue-100
-                  "
+                  className={inputClass}
                   required
                 />
               </div>
 
               {/* PHOTO */}
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="register-photo-url"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Profile Photo URL
                 </label>
 
                 <input
+                  id="register-photo-url"
                   type="url"
                   placeholder="https://example.com/photo.jpg"
                   value={photoURL}
                   onChange={(e) => setPhotoURL(e.target.value)}
-                  className="
-                    w-full rounded-2xl border border-slate-300
-                    bg-white px-5 py-4
-                    outline-none transition
-                    focus:border-blue-500
-                    focus:ring-4 focus:ring-blue-100
-                  "
+                  className={inputClass}
                 />
 
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-base-content/60">
                   Optional profile image
                 </p>
               </div>
 
+              {/* ROLE */}
+              <div>
+                <span className="mb-2 block text-sm font-semibold">
+                  Account Role
+                </span>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40">
+                    <input
+                      type="radio"
+                      name="role"
+                      value="importer"
+                      checked={role === "importer"}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="radio radio-primary"
+                    />
+                    <span>
+                      <span className="block font-semibold">Importer</span>
+                      <span className="text-sm text-base-content/60">
+                        Buy and import products
+                      </span>
+                    </span>
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40">
+                    <input
+                      type="radio"
+                      name="role"
+                      value="exporter"
+                      checked={role === "exporter"}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="radio radio-primary"
+                    />
+                    <span>
+                      <span className="block font-semibold">Exporter</span>
+                      <span className="text-sm text-base-content/60">
+                        List and manage products
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
               {/* PASSWORD */}
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="register-password"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Password
                 </label>
 
                 <input
+                  id="register-password"
                   type="password"
                   placeholder="Create a strong password"
                   value={password}
                   onChange={handlePasswordChange}
-                  className="
-                    w-full rounded-2xl border border-slate-300
-                    bg-white px-5 py-4
-                    outline-none transition
-                    focus:border-blue-500
-                    focus:ring-4 focus:ring-blue-100
-                  "
+                  className={inputClass}
                   required
                 />
 
                 {/* PASSWORD RULES */}
                 {password && (
-                  <div className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-100 p-5">
+                  <div className="mt-4 space-y-3 rounded-2xl border border-base-300 bg-base-200 p-5">
                     <div
                       className={`flex items-center gap-3 text-sm ${
-                        passwordErrors.minLength
-                          ? "text-red-500"
-                          : "text-emerald-600"
+                        passwordErrors.minLength ? "text-error" : "text-success"
                       }`}
                     >
                       <FaCheck />
@@ -366,9 +415,7 @@ export default function RegisterPage() {
 
                     <div
                       className={`flex items-center gap-3 text-sm ${
-                        passwordErrors.uppercase
-                          ? "text-red-500"
-                          : "text-emerald-600"
+                        passwordErrors.uppercase ? "text-error" : "text-success"
                       }`}
                     >
                       <FaCheck />
@@ -377,9 +424,7 @@ export default function RegisterPage() {
 
                     <div
                       className={`flex items-center gap-3 text-sm ${
-                        passwordErrors.lowercase
-                          ? "text-red-500"
-                          : "text-emerald-600"
+                        passwordErrors.lowercase ? "text-error" : "text-success"
                       }`}
                     >
                       <FaCheck />
@@ -391,22 +436,20 @@ export default function RegisterPage() {
 
               {/* CONFIRM PASSWORD */}
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="register-confirm-password"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Confirm Password
                 </label>
 
                 <input
+                  id="register-confirm-password"
                   type="password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="
-                    w-full rounded-2xl border border-slate-300
-                    bg-white px-5 py-4
-                    outline-none transition
-                    focus:border-blue-500
-                    focus:ring-4 focus:ring-blue-100
-                  "
+                  className={inputClass}
                   required
                 />
               </div>
@@ -415,15 +458,7 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="
-                  flex w-full items-center justify-center gap-2
-                  rounded-2xl bg-slate-900
-                  px-6 py-4
-                  font-semibold text-white
-                  transition hover:bg-slate-800
-                  disabled:cursor-not-allowed
-                  disabled:opacity-70
-                "
+                className="btn btn-primary w-full rounded-2xl px-6 py-4 text-base font-semibold disabled:opacity-70"
               >
                 {loading ? (
                   <>
@@ -442,11 +477,11 @@ export default function RegisterPage() {
             {/* DIVIDER */}
             <div className="relative my-8">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-200"></div>
+                <div className="w-full border-t border-base-300"></div>
               </div>
 
               <div className="relative flex justify-center">
-                <span className="bg-slate-50 px-4 text-sm text-slate-500">
+                <span className="bg-base-100 px-4 text-sm text-base-content/60">
                   Or continue with
                 </span>
               </div>
@@ -456,24 +491,18 @@ export default function RegisterPage() {
             <button
               onClick={handleGoogleRegister}
               disabled={loading}
-              className="
-                flex w-full items-center justify-center gap-3
-                rounded-2xl border border-slate-300
-                bg-white px-6 py-4
-                font-semibold text-slate-700
-                transition hover:bg-slate-100
-              "
+              className="btn btn-outline w-full rounded-2xl px-6 py-4 text-base font-semibold"
             >
               <FaGoogle className="text-lg" />
               Sign up with Google
             </button>
 
             {/* FOOTER */}
-            <p className="mt-10 text-center text-slate-600">
+            <p className="mt-10 text-center text-base-content/70">
               Already have an account?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-blue-600 hover:text-blue-700"
+                className="font-semibold text-primary hover:opacity-80"
               >
                 Sign In
               </Link>

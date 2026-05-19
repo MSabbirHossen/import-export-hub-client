@@ -8,6 +8,7 @@ import {
   FaArrowRight,
   FaBoxOpen,
   FaEdit,
+  FaDownload,
   FaPlus,
   FaTrash,
 } from "react-icons/fa";
@@ -16,9 +17,11 @@ import { useAuth } from "../context/AuthContext";
 
 import { useProducts } from "../hooks/useProducts";
 
-import { showError, showSuccess } from "../utils/helpers";
+import { downloadBlobFile, showError, showSuccess } from "../utils/helpers";
 
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
+
+import { productAPI } from "../utils/api";
 
 export default function MyExportsPage() {
   const { user } = useAuth();
@@ -32,6 +35,9 @@ export default function MyExportsPage() {
   const [editingId, setEditingId] = useState(null);
 
   const [editForm, setEditForm] = useState({});
+
+  const editInputClass =
+    "auth-input w-full rounded-2xl border border-base-300 bg-base-100 px-4 py-3 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
 
   // ======================================================
   // PAGE TITLE
@@ -84,6 +90,16 @@ export default function MyExportsPage() {
   const cancelEdit = () => {
     setEditingId(null);
     setEditForm({});
+  };
+
+  const handleDownloadCsv = async () => {
+    try {
+      const response = await productAPI.exportMyProductsCsv();
+      downloadBlobFile(response, "my-exports.csv");
+      showSuccess("Exports CSV downloaded");
+    } catch (error) {
+      showError(error.response?.data?.message || error.message);
+    }
   };
 
   const saveEdit = async () => {
@@ -194,6 +210,16 @@ export default function MyExportsPage() {
                 <h3 className="mt-1 text-3xl font-black">{exports.length}</h3>
               </div>
 
+              <button
+                type="button"
+                onClick={handleDownloadCsv}
+                disabled={exports.length === 0}
+                className="inline-flex items-center gap-2 rounded-2xl border border-base-300 px-6 py-4 font-semibold transition hover:bg-base-200 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FaDownload />
+                Download CSV
+              </button>
+
               <Link
                 to="/add-export"
                 className="
@@ -263,95 +289,104 @@ export default function MyExportsPage() {
                       /* EDIT MODE */
                       /* ===================================== */
                       <div className="flex flex-1 flex-col gap-4">
-                        <input
-                          type="text"
-                          value={editForm.productName || ""}
-                          onChange={(e) =>
-                            handleEditChange("productName", e.target.value)
-                          }
-                          placeholder="Product Name"
-                          className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                        />
+                        <div>
+                          <label
+                            htmlFor={`edit-product-name-${product._id}`}
+                            className="mb-2 block text-sm font-semibold text-base-content/70"
+                          >
+                            Product Name
+                          </label>
 
-                        <input
-                          type="number"
-                          value={editForm.unitPrice || ""}
-                          onChange={(e) =>
-                            handleEditChange(
-                              "unitPrice",
-                              parseFloat(e.target.value),
-                            )
-                          }
-                          placeholder="Unit Price"
-                          className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                        />
+                          <input
+                            id={`edit-product-name-${product._id}`}
+                            type="text"
+                            value={editForm.productName || ""}
+                            onChange={(e) =>
+                              handleEditChange("productName", e.target.value)
+                            }
+                            placeholder="Product Name"
+                            className={editInputClass}
+                          />
+                        </div>
 
-                        <input
-                          type="text"
-                          value={editForm.currency || ""}
-                          onChange={(e) =>
-                            handleEditChange("currency", e.target.value)
-                          }
-                          placeholder="Currency"
-                          className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                        />
+                        <div>
+                          <label
+                            htmlFor={`edit-unit-price-${product._id}`}
+                            className="mb-2 block text-sm font-semibold text-base-content/70"
+                          >
+                            Unit Price
+                          </label>
 
-                        <input
-                          type="number"
-                          value={editForm.quantity || ""}
-                          onChange={(e) =>
-                            handleEditChange(
-                              "quantity",
-                              parseInt(e.target.value),
-                            )
-                          }
-                          placeholder="Quantity"
-                          className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                        />
+                          <input
+                            id={`edit-unit-price-${product._id}`}
+                            type="number"
+                            value={editForm.unitPrice || ""}
+                            onChange={(e) =>
+                              handleEditChange(
+                                "unitPrice",
+                                parseFloat(e.target.value),
+                              )
+                            }
+                            placeholder="Unit Price"
+                            className={editInputClass}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`edit-currency-${product._id}`}
+                            className="mb-2 block text-sm font-semibold text-base-content/70"
+                          >
+                            Currency
+                          </label>
+
+                          <input
+                            id={`edit-currency-${product._id}`}
+                            type="text"
+                            value={editForm.currency || ""}
+                            onChange={(e) =>
+                              handleEditChange("currency", e.target.value)
+                            }
+                            placeholder="Currency"
+                            className={editInputClass}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`edit-quantity-${product._id}`}
+                            className="mb-2 block text-sm font-semibold text-base-content/70"
+                          >
+                            Quantity
+                          </label>
+
+                          <input
+                            id={`edit-quantity-${product._id}`}
+                            type="number"
+                            value={editForm.quantity || ""}
+                            onChange={(e) =>
+                              handleEditChange(
+                                "quantity",
+                                parseInt(e.target.value),
+                              )
+                            }
+                            placeholder="Quantity"
+                            className={editInputClass}
+                          />
+                        </div>
 
                         <div className="mt-auto flex gap-3">
                           <button
                             onClick={saveEdit}
                             disabled={loading}
-                            className="
-                            flex-1 rounded-2xl
-                            bg-slate-900 px-5 py-3
-                            font-semibold text-white
-                            transition hover:bg-slate-800
-                          "
+                            className="btn btn-primary flex-1 rounded-2xl px-5 py-3 font-semibold"
                           >
                             Save Changes
                           </button>
 
                           <button
                             onClick={cancelEdit}
-                            className="
-                            rounded-2xl border
-                            border-slate-300
-                            px-5 py-3
-                            font-semibold
-                            transition hover:bg-base-200
-                          "
+                            className="btn btn-outline rounded-2xl px-5 py-3 font-semibold"
                           >
                             Cancel
                           </button>

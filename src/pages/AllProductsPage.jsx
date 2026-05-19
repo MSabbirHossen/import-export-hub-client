@@ -79,21 +79,19 @@ export default function AllProductsPage() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* SEARCH BOX */}
             <div className="relative w-full max-w-xl">
+              <label htmlFor="product-search" className="sr-only">
+                Search products
+              </label>
+
               <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-xl text-base-content/40" />
 
               <input
+                id="product-search"
                 type="text"
                 placeholder="Search products by name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="
-                  w-full rounded-2xl border border-slate-300
-                  bg-base-100 py-4 pl-14 pr-5
-                  outline-none transition
-                  placeholder:text-base-content/40
-                  focus:border-primary
-                  focus:ring-4 focus:ring-primary/10
-                "
+                className="auth-input w-full rounded-2xl border border-base-300 bg-base-100 py-4 pl-14 pr-5 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10"
               />
             </div>
 

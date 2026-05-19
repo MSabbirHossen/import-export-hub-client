@@ -20,7 +20,7 @@ export default function AddExportPage() {
     originCountry: "",
     quantity: "",
     unit: "pcs",
-    rating: "0",
+    rating: "5",
     description: "",
   });
 
@@ -88,7 +88,7 @@ export default function AddExportPage() {
   };
 
   const inputClass =
-    "w-full rounded-2xl border border-base-300 bg-base-100 px-4 py-3 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10";
+    "auth-input w-full rounded-2xl border border-base-300 bg-base-100 px-4 py-3 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10";
 
   return (
     <main className="min-h-screen bg-base-100 text-base-content">
@@ -132,23 +132,43 @@ export default function AddExportPage() {
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <input
-              type="text"
-              name="productName"
-              placeholder="Product Name *"
-              value={formData.productName}
-              onChange={handleChange}
-              className={inputClass}
-            />
+            <div>
+              <label
+                htmlFor="export-product-name"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Product Name
+              </label>
 
-            <input
-              type="url"
-              name="image"
-              placeholder="Image URL *"
-              value={formData.image}
-              onChange={handleChange}
-              className={inputClass}
-            />
+              <input
+                id="export-product-name"
+                type="text"
+                name="productName"
+                placeholder="Product Name *"
+                value={formData.productName}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="export-image-url"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Image URL
+              </label>
+
+              <input
+                id="export-image-url"
+                type="url"
+                name="image"
+                placeholder="Image URL *"
+                value={formData.image}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </div>
 
             {formData.image && (
               <div className="overflow-hidden rounded-2xl border border-base-300">
@@ -161,91 +181,171 @@ export default function AddExportPage() {
             )}
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <input
-                type="number"
-                name="unitPrice"
-                placeholder="Unit Price *"
-                value={formData.unitPrice}
-                onChange={handleChange}
-                className={inputClass}
-              />
+              <div>
+                <label
+                  htmlFor="export-unit-price"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Unit Price
+                </label>
 
-              <input
-                type="text"
-                name="category"
-                placeholder="Category *"
-                value={formData.category}
-                onChange={handleChange}
-                className={inputClass}
-              />
+                <input
+                  id="export-unit-price"
+                  type="number"
+                  name="unitPrice"
+                  placeholder="Unit Price *"
+                  value={formData.unitPrice}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="export-category"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Category
+                </label>
+
+                <input
+                  id="export-category"
+                  type="text"
+                  name="category"
+                  placeholder="Category *"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <input
-                type="text"
-                name="originCountry"
-                placeholder="Origin Country *"
-                value={formData.originCountry}
-                onChange={handleChange}
-                className={inputClass}
-              />
+              <div>
+                <label
+                  htmlFor="export-origin-country"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Origin Country
+                </label>
 
-              <input
-                type="number"
-                name="quantity"
-                placeholder="Quantity *"
-                value={formData.quantity}
-                onChange={handleChange}
-                className={inputClass}
-              />
+                <input
+                  id="export-origin-country"
+                  type="text"
+                  name="originCountry"
+                  placeholder="Origin Country *"
+                  value={formData.originCountry}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="export-quantity"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Quantity
+                </label>
+
+                <input
+                  id="export-quantity"
+                  type="number"
+                  name="quantity"
+                  placeholder="Quantity *"
+                  value={formData.quantity}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <input
-                type="number"
-                name="rating"
-                placeholder="Rating (0-5)"
-                min="0"
-                max="5"
-                step="0.1"
-                value={formData.rating}
-                onChange={handleChange}
-                className={inputClass}
-              />
+              <div>
+                <label
+                  htmlFor="export-rating"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Rating
+                </label>
+
+                <input
+                  id="export-rating"
+                  type="number"
+                  name="rating"
+                  placeholder="Rating (0-5)"
+                  min="0"
+                  max="5"
+                  step="0.1"
+                  value={formData.rating}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="export-currency"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Currency
+                </label>
+
+                <input
+                  id="export-currency"
+                  type="text"
+                  name="currency"
+                  placeholder="Currency"
+                  value={formData.currency}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="export-unit"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Unit
+              </label>
 
               <input
+                id="export-unit"
                 type="text"
-                name="currency"
-                placeholder="Currency"
-                value={formData.currency}
+                name="unit"
+                placeholder="Unit"
+                value={formData.unit}
                 onChange={handleChange}
                 className={inputClass}
               />
             </div>
 
-            <input
-              type="text"
-              name="unit"
-              placeholder="Unit"
-              value={formData.unit}
-              onChange={handleChange}
-              className={inputClass}
-            />
+            <div>
+              <label
+                htmlFor="export-description"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Description
+              </label>
 
-            <textarea
-              name="description"
-              placeholder="Product description..."
-              value={formData.description}
-              onChange={handleChange}
-              rows="4"
-              className={inputClass}
-            />
+              <textarea
+                id="export-description"
+                name="description"
+                placeholder="Product description..."
+                value={formData.description}
+                onChange={handleChange}
+                rows="4"
+                className={inputClass}
+              />
+            </div>
 
             <div className="flex gap-4 pt-4">
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 rounded-2xl bg-primary px-6 py-4 font-semibold text-primary-content transition hover:bg-primary/90 disabled:opacity-50"
+                className="btn btn-primary flex-1 rounded-2xl px-6 py-4 text-base font-semibold disabled:opacity-50"
               >
                 {loading ? "Adding..." : "Add Export"}
               </button>
@@ -253,7 +353,7 @@ export default function AddExportPage() {
               <button
                 type="button"
                 onClick={() => navigate("/my-exports")}
-                className="rounded-2xl border border-base-300 px-6 py-4 font-semibold transition hover:bg-base-200"
+                className="btn btn-outline rounded-2xl px-6 py-4 text-base font-semibold"
               >
                 Cancel
               </button>

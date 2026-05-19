@@ -132,14 +132,14 @@ export default function UpdateProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12">
+    <main className="min-h-screen bg-base-100 py-12 text-base-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* BACK BUTTON */}
         <motion.button
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={() => navigate("/my-profile")}
-          className="mb-8 flex items-center gap-2 text-slate-600 hover:text-slate-900 transition"
+          className="mb-8 flex items-center gap-2 text-base-content/70 transition hover:text-base-content"
         >
           <FaArrowLeft />
           Back to Profile
@@ -151,10 +151,10 @@ export default function UpdateProfilePage() {
           animate={{ opacity: 1, y: 0 }}
           className="mx-auto max-w-2xl"
         >
-          <div className="rounded-3xl bg-white shadow-lg overflow-hidden">
+          <div className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-lg">
             {/* HEADER */}
-            <div className="h-32 bg-gradient-to-r from-blue-500 to-blue-600 flex items-end p-8">
-              <h1 className="text-3xl font-black text-white flex items-center gap-2">
+            <div className="flex h-32 items-end bg-linear-to-r from-primary to-secondary p-8">
+              <h1 className="flex items-center gap-2 text-3xl font-black text-primary-content">
                 <FaUser /> Update Your Profile
               </h1>
             </div>
@@ -188,50 +188,44 @@ export default function UpdateProfilePage() {
 
                 {/* NAME FIELD */}
                 <div>
-                  <label className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <label
+                    htmlFor="profile-name"
+                    className="mb-3 flex items-center gap-2 text-sm font-semibold text-base-content/70"
+                  >
                     <FaUser className="text-blue-600" />
                     Full Name
                   </label>
 
                   <input
+                    id="profile-name"
                     type="text"
                     placeholder="Enter your full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="
-                      w-full rounded-2xl border border-slate-300
-                      bg-white px-5 py-4
-                      outline-none transition
-                      placeholder:text-slate-400
-                      focus:border-blue-500
-                      focus:ring-4 focus:ring-blue-100
-                    "
+                    className="auth-input w-full rounded-2xl border border-base-300 bg-base-100 px-5 py-4 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10"
                     required
                   />
                 </div>
 
                 {/* PHOTO URL FIELD */}
                 <div>
-                  <label className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <label
+                    htmlFor="profile-photo-url"
+                    className="mb-3 flex items-center gap-2 text-sm font-semibold text-base-content/70"
+                  >
                     <FaImage className="text-blue-600" />
                     Photo URL
                   </label>
 
                   <input
+                    id="profile-photo-url"
                     type="url"
                     placeholder="Enter photo URL (e.g., https://example.com/photo.jpg)"
                     value={photoURL}
                     onChange={handlePhotoURLChange}
-                    className="
-                      w-full rounded-2xl border border-slate-300
-                      bg-white px-5 py-4
-                      outline-none transition
-                      placeholder:text-slate-400
-                      focus:border-blue-500
-                      focus:ring-4 focus:ring-blue-100
-                    "
+                    className="auth-input w-full rounded-2xl border border-base-300 bg-base-100 px-5 py-4 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10"
                   />
-                  <p className="mt-2 text-sm text-slate-500">
+                  <p className="mt-2 text-sm text-base-content/60">
                     Provide a direct link to an image (JPG, PNG, etc.)
                   </p>
                 </div>
@@ -242,16 +236,7 @@ export default function UpdateProfilePage() {
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={loading}
-                  className="
-                    flex w-full items-center justify-center gap-2
-                    rounded-2xl bg-blue-600
-                    px-6 py-4
-                    font-semibold text-white
-                    transition hover:bg-blue-700
-                    disabled:cursor-not-allowed
-                    disabled:opacity-70
-                    shadow-lg hover:shadow-xl
-                  "
+                  className="btn btn-primary flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 font-semibold disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {loading ? (
                     <>
@@ -275,15 +260,15 @@ export default function UpdateProfilePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mx-auto max-w-2xl mt-8 rounded-2xl bg-amber-50 border border-amber-200 p-6"
+          className="mx-auto mt-8 max-w-2xl rounded-2xl border border-warning/20 bg-warning/10 p-6"
         >
           <div className="flex gap-4">
-            <FaImage className="text-amber-600 text-xl mt-1 flex-shrink-0" />
+            <FaImage className="mt-1 shrink-0 text-xl text-warning" />
             <div>
-              <h3 className="font-semibold text-amber-900 mb-2">
+              <h3 className="mb-2 font-semibold text-base-content">
                 Photo URL Tips
               </h3>
-              <ul className="text-sm text-amber-800 space-y-1 list-disc list-inside">
+              <ul className="list-inside list-disc space-y-1 text-sm text-base-content/70">
                 <li>
                   Use direct image links (URLs ending in .jpg, .png, etc.)
                 </li>

@@ -77,6 +77,19 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, []);
 
+  // Force a refresh of the current authenticated user (re-sync from backend)
+  const refreshUser = async () => {
+    try {
+      if (auth.currentUser) {
+        return await syncAuthenticatedUser(auth.currentUser);
+      }
+      return null;
+    } catch (err) {
+      console.error("Failed to refresh user:", err);
+      return null;
+    }
+  };
+
   // Register new user with email and password
   const register = async (
     email,
@@ -212,6 +225,7 @@ export function AuthProvider({ children }) {
         login,
         logout,
         loginWithGoogle,
+        refreshUser,
       }}
     >
       {children}

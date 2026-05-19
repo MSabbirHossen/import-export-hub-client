@@ -12,14 +12,16 @@ import { updateProfile } from "firebase/auth";
 import { auth, db } from "../config/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { useAuth } from "../context/AuthContext";
+import { userAPI } from "../utils/api";
 import { showError, showSuccess } from "../utils/helpers";
 
 export default function UpdateProfilePage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [photoURL, setPhotoURL] = useState("");
+  const [role, setRole] = useState("importer");
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
 
@@ -31,6 +33,7 @@ export default function UpdateProfilePage() {
       setName(user?.displayName || "");
       setPhotoURL(user?.photoURL || "");
       setImagePreview(user?.photoURL || "");
+      setRole(user?.role || "importer");
     }
   }, [user]);
 
@@ -90,7 +93,26 @@ export default function UpdateProfilePage() {
       await updateDoc(doc(db, "users", user.uid), {
         name: name.trim(),
         photoURL: photoURL.trim(),
+        role,
       });
+
+      // Sync with backend API so server-side user record also updates
+      try {
+        await userAPI.updateProfile({
+          displayName: name.trim(),
+          photoURL: photoURL.trim(),
+          role,
+        });
+      } catch (err) {
+        console.warn("Failed to sync profile with backend:", err);
+      }
+
+      // Refresh local auth/profile state
+      try {
+        await refreshUser();
+      } catch (err) {
+        // ignore
+      }
 
       showSuccess("Profile updated successfully!");
 
@@ -138,7 +160,10 @@ export default function UpdateProfilePage() {
         <motion.button
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
-          onClick={() => navigate("/my-profile")}
+          onClick={() => {
+            if (window.history.length > 2) navigate(-1);
+            else navigate("/my-profile");
+          }}
           className="mb-8 flex items-center gap-2 text-base-content/70 transition hover:text-base-content"
         >
           <FaArrowLeft />
@@ -228,6 +253,49 @@ export default function UpdateProfilePage() {
                   <p className="mt-2 text-sm text-base-content/60">
                     Provide a direct link to an image (JPG, PNG, etc.)
                   </p>
+                </div>
+
+                {/* ROLE SELECTION */}
+                <div>
+                  <span className="mb-3 block text-sm font-semibold text-base-content/70">
+                    Account Role
+                  </span>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40">
+                      <input
+                        type="radio"
+                        name="role"
+                        value="importer"
+                        checked={role === "importer"}
+                        onChange={(e) => setRole(e.target.value)}
+                        className="radio radio-primary"
+                      />
+                      <span>
+                        <span className="block font-semibold">Importer</span>
+                        <span className="text-sm text-base-content/60">
+                          Buy and import products
+                        </span>
+                      </span>
+                    </label>
+
+                    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40">
+                      <input
+                        type="radio"
+                        name="role"
+                        value="exporter"
+                        checked={role === "exporter"}
+                        onChange={(e) => setRole(e.target.value)}
+                        className="radio radio-primary"
+                      />
+                      <span>
+                        <span className="block font-semibold">Exporter</span>
+                        <span className="text-sm text-base-content/60">
+                          List and manage products
+                        </span>
+                      </span>
+                    </label>
+                  </div>
                 </div>
 
                 {/* UPDATE BUTTON */}

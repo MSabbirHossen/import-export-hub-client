@@ -14,6 +14,7 @@ import { MdDarkMode, MdLightMode } from "react-icons/md";
 
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import { isImporter, isExporter } from "../utils/roleUtils";
 import { showSuccess } from "../utils/helpers";
 
 export default function Header() {
@@ -44,6 +45,9 @@ export default function Header() {
   // NAVIGATION LINKS
   // ======================================================
 
+  const isExp = isExporter(user);
+  const isImp = isImporter(user);
+
   const navLinks = (
     <>
       <Link
@@ -55,7 +59,7 @@ export default function Header() {
 
       {user && (
         <>
-          {user.role === "exporter" && (
+          {isExp && (
             <>
               <Link
                 to="/my-exports"
@@ -73,7 +77,7 @@ export default function Header() {
             </>
           )}
 
-          {user.role === "importer" && (
+          {isImp && (
             <Link
               to="/my-imports"
               className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
@@ -241,6 +245,14 @@ export default function Header() {
                   <p className="text-xs text-base-content/50">Signed in as</p>
 
                   <h4 className="font-semibold">{user.displayName}</h4>
+                  {user?.role && (
+                    <div className="mt-1">
+                      <span className="inline-flex items-center rounded-full bg-base-200 px-3 py-1 text-xs font-semibold text-base-content">
+                        {String(user.role).charAt(0).toUpperCase() +
+                          String(user.role).slice(1)}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

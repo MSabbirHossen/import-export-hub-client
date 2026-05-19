@@ -88,6 +88,19 @@ export default function MyProfilePage() {
                 </div>
               </div>
 
+              {/* ROLE BADGE */}
+              <div className="mb-6">
+                <span className="inline-flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-sm font-semibold text-base-content">
+                  Role:
+                  <span className="font-black">
+                    {user?.role
+                      ? String(user.role).charAt(0).toUpperCase() +
+                        String(user.role).slice(1)
+                      : "Not set"}
+                  </span>
+                </span>
+              </div>
+
               {/* PROFILE INFO */}
               <div className="space-y-6 mb-8">
                 {/* NAME */}

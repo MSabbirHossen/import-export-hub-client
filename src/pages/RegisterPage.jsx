@@ -93,7 +93,7 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-      await register(email, password, name, photoURL);
+      await register(email, password, name, photoURL, role);
 
       showSuccess("Registration successful!");
 

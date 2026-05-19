@@ -13,6 +13,7 @@ import {
 import { auth, db } from "../config/firebase";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { userAPI } from "../utils/api";
+import { normalizeRole } from "../utils/roleUtils";
 
 const AuthContext = createContext();
 
@@ -40,7 +41,8 @@ export function AuthProvider({ children }) {
         email: firebaseUser.email,
         displayName: profile.displayName || firebaseUser.displayName,
         photoURL: profile.photoURL || firebaseUser.photoURL,
-        role: profile.role || firebaseUser.role || "importer",
+        role:
+          normalizeRole(profile.role || firebaseUser.role) || "importer",
       };
 
       setUser(mergedUser);
@@ -52,7 +54,7 @@ export function AuthProvider({ children }) {
         email: firebaseUser.email,
         displayName: firebaseUser.displayName,
         photoURL: firebaseUser.photoURL,
-        role: firebaseUser.role || "importer",
+        role: normalizeRole(firebaseUser.role) || "importer",
       };
 
       setUser(fallbackUser);
@@ -125,12 +127,14 @@ export function AuthProvider({ children }) {
       });
 
       // Save user data to Firestore
+      const normalizedRole = normalizeRole(role) || "importer";
+
       await setDoc(doc(db, "users", result.user.uid), {
         uid: result.user.uid,
         email: email,
         name: name,
         photoURL: photoURL,
-        role,
+        role: normalizedRole,
         createdAt: new Date(),
       });
 
@@ -140,7 +144,7 @@ export function AuthProvider({ children }) {
       await userAPI.register({
         displayName: name,
         photoURL,
-        role,
+        role: normalizedRole,
       });
 
       return syncAuthenticatedUser(result.user);
@@ -183,9 +187,9 @@ export function AuthProvider({ children }) {
         });
       }
 
-      const existingRole = userDoc.exists()
-        ? userDoc.data()?.role || "importer"
-        : "importer";
+      const existingRole =
+        normalizeRole(userDoc.exists() ? userDoc.data()?.role : null) ||
+        "importer";
 
       // Ensure token is issued and ready before calling backend
       await user.getIdToken(true);

@@ -176,7 +176,9 @@ export default function ForgotPasswordPage() {
               <div>
                 <h2 className="text-2xl font-black">ImportHub</h2>
 
-                <p className="text-sm text-base-content/60">Global Trade Platform</p>
+                <p className="text-sm text-base-content/60">
+                  Global Trade Platform
+                </p>
               </div>
             </Link>
 

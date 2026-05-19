@@ -24,7 +24,7 @@ export default function MyProfilePage() {
   if (!user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-base-100">
-          <div className="text-center">
+        <div className="text-center">
           <p className="mb-4 text-lg text-base-content/70">
             Please log in to view your profile
           </p>
@@ -93,9 +93,7 @@ export default function MyProfilePage() {
               <div className="mb-6">
                 <span className="inline-flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-sm font-semibold text-base-content">
                   Role:
-                  <span className="font-black">
-                    {getRoleLabel(user?.role)}
-                  </span>
+                  <span className="font-black">{getRoleLabel(user?.role)}</span>
                 </span>
               </div>
 

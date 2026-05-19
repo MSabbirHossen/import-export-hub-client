@@ -41,8 +41,7 @@ export function AuthProvider({ children }) {
         email: firebaseUser.email,
         displayName: profile.displayName || firebaseUser.displayName,
         photoURL: profile.photoURL || firebaseUser.photoURL,
-        role:
-          normalizeRole(profile.role || firebaseUser.role) || "importer",
+        role: normalizeRole(profile.role || firebaseUser.role) || "importer",
       };
 
       setUser(mergedUser);

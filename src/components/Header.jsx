@@ -14,11 +14,7 @@ import { MdDarkMode, MdLightMode } from "react-icons/md";
 
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-import {
-  isImporter,
-  isExporter,
-  getRoleLabel,
-} from "../utils/roleUtils";
+import { isImporter, isExporter, getRoleLabel } from "../utils/roleUtils";
 import { showSuccess } from "../utils/helpers";
 
 export default function Header() {

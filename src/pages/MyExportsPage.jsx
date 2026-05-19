@@ -220,7 +220,10 @@ export default function MyExportsPage() {
                 Download CSV
               </button>
 
-              <Link to="/add-export" className="btn btn-primary rounded-2xl px-6 py-4 font-semibold">
+              <Link
+                to="/add-export"
+                className="btn btn-primary rounded-2xl px-6 py-4 font-semibold"
+              >
                 <FaPlus />
                 Add Export
               </Link>
@@ -412,7 +415,9 @@ export default function MyExportsPage() {
 
                         {/* PRICE */}
                         <div className="mt-6">
-                          <p className="text-sm text-base-content/60">Export Price</p>
+                          <p className="text-sm text-base-content/60">
+                            Export Price
+                          </p>
 
                           <h3 className="mt-1 text-3xl font-black text-primary">
                             {unitPrice.toFixed(2)} {currency}
@@ -457,7 +462,10 @@ export default function MyExportsPage() {
               export product.
             </p>
 
-            <Link to="/add-export" className="btn btn-primary mt-8 inline-flex items-center gap-2 rounded-2xl px-6 py-4 font-semibold">
+            <Link
+              to="/add-export"
+              className="btn btn-primary mt-8 inline-flex items-center gap-2 rounded-2xl px-6 py-4 font-semibold"
+            >
               Add Your First Export
               <FaArrowRight />
             </Link>

@@ -8,6 +8,7 @@ import ImportModal from "../components/ImportModal";
 
 import { useAuth } from "../context/AuthContext";
 import { productAPI } from "../utils/api";
+import { isImporter } from "../utils/roleUtils";
 
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
 
@@ -24,7 +25,7 @@ export default function ProductDetailsPage() {
   const [loading, setLoading] = useState(true);
 
   const [importModalOpen, setImportModalOpen] = useState(false);
-  const canImport = user?.role === "importer";
+  const canImport = isImporter(user);
 
   // =========================================
   // FETCH PRODUCT

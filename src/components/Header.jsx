@@ -14,7 +14,11 @@ import { MdDarkMode, MdLightMode } from "react-icons/md";
 
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-import { isImporter, isExporter } from "../utils/roleUtils";
+import {
+  isImporter,
+  isExporter,
+  getRoleLabel,
+} from "../utils/roleUtils";
 import { showSuccess } from "../utils/helpers";
 
 export default function Header() {
@@ -248,8 +252,7 @@ export default function Header() {
                   {user?.role && (
                     <div className="mt-1">
                       <span className="inline-flex items-center rounded-full bg-base-200 px-3 py-1 text-xs font-semibold text-base-content">
-                        {String(user.role).charAt(0).toUpperCase() +
-                          String(user.role).slice(1)}
+                        {getRoleLabel(user.role)}
                       </span>
                     </div>
                   )}
@@ -269,7 +272,7 @@ export default function Header() {
 
               {user && (
                 <>
-                  {user.role === "exporter" && (
+                  {isExporter(user) && (
                     <>
                       <Link
                         to="/my-exports"
@@ -289,7 +292,7 @@ export default function Header() {
                     </>
                   )}
 
-                  {user.role === "importer" && (
+                  {isImporter(user) && (
                     <Link
                       to="/my-imports"
                       onClick={() => setMobileMenuOpen(false)}

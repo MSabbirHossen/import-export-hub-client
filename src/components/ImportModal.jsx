@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 import { useImports } from "../hooks/useImports";
 
@@ -8,24 +8,18 @@ import { useAuth } from "../context/AuthContext";
 
 import { showSuccess, showError } from "../utils/helpers";
 
-export default function ImportModal({
-  product,
-  isOpen,
-  onClose,
-  onSuccess,
-}) {
+export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
   const { user } = useAuth();
 
   const { addImport } = useImports();
 
-  const { updateAvailableQuantity } =
-    useProducts();
+  const { updateAvailableQuantity } = useProducts();
 
-  const [quantity, setQuantity] =
-    useState(1);
+  const [quantity, setQuantity] = useState(1);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const qtyRef = useRef(null);
 
   // =====================================
   // RESET ON OPEN
@@ -35,15 +29,38 @@ export default function ImportModal({
     if (isOpen) setQuantity(1);
   }, [isOpen]);
 
+  // Focus management and Escape key handling
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKey = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleKey);
+
+    // Focus the quantity input when modal opens
+    setTimeout(() => {
+      if (qtyRef.current) qtyRef.current.focus();
+    }, 50);
+
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [isOpen]);
+
   // =====================================
   // HANDLE QUANTITY
   // =====================================
 
   const handleQty = (e) => {
-    let val = parseInt(e.target.value) || 1;
+    let val = Number.parseInt(e.target.value, 10);
 
-    const max =
-      product?.quantity ?? product?.availableQuantity ?? 0;
+    if (!Number.isFinite(val)) {
+      val = 1;
+    }
+
+    const max = Number(product?.availableQuantity ?? product?.quantity ?? 0);
 
     if (val > max) val = max;
 
@@ -64,10 +81,11 @@ export default function ImportModal({
       return;
     }
 
-    if (
-      quantity >
-      (product?.availableQuantity || 0)
-    ) {
+    const availableQuantity = Number(
+      product?.availableQuantity ?? product?.quantity ?? 0,
+    );
+
+    if (quantity > availableQuantity) {
       showError("Invalid quantity");
       return;
     }
@@ -75,16 +93,9 @@ export default function ImportModal({
     try {
       setLoading(true);
 
-      await addImport(
-        user.uid,
-        product?._id,
-        { ...product, quantity }
-      );
+      await addImport(user.uid, product?._id, { ...product, quantity });
 
-      await updateAvailableQuantity?.(
-        product?._id,
-        quantity
-      );
+      await updateAvailableQuantity?.(product?._id, quantity);
 
       showSuccess("Import successful");
 
@@ -108,46 +119,43 @@ export default function ImportModal({
     product?.productName || product?.name || "Unnamed Product";
   const unitPrice = Number(product?.unitPrice ?? product?.price ?? 0);
   const currency = product?.currency || "USD";
-  const availableQuantity =
-    product?.quantity ?? product?.availableQuantity ?? 0;
+  const availableQuantity = Number(
+    product?.availableQuantity ?? product?.quantity ?? 0,
+  );
 
-  const total =
-    unitPrice * quantity;
+  const total = unitPrice * quantity;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="import-modal-title"
+    >
       {/* MODAL CARD */}
-      <div className="w-full max-w-md rounded-3xl bg-white shadow-2xl">
+      <div
+        className="w-full max-w-md rounded-3xl bg-white shadow-2xl"
+        tabIndex={-1}
+      >
         {/* HEADER */}
         <div className="border-b border-slate-200 p-6">
-          <h2 className="text-xl font-black">
-            Import Product
-          </h2>
+          <h2 className="text-xl font-black">Import Product</h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Confirm quantity and proceed with
-            import
+            Confirm quantity and proceed with import
           </p>
         </div>
 
         {/* BODY */}
-        <form
-          onSubmit={handleImport}
-          className="space-y-6 p-6"
-        >
+        <form onSubmit={handleImport} className="space-y-6 p-6">
           {/* PRODUCT INFO */}
           <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-sm text-slate-500">
-              Product
-            </p>
+            <p className="text-sm text-slate-500">Product</p>
 
-            <p className="font-bold">
-              {productName}
-            </p>
+            <p className="font-bold">{productName}</p>
 
             <p className="mt-1 text-sm text-slate-500">
-              {unitPrice.toFixed(2)} {currency} per{" "}
-              {product?.unit || "unit"}
+              {unitPrice.toFixed(2)} {currency} per {product?.unit || "unit"}
             </p>
           </div>
 
@@ -163,20 +171,18 @@ export default function ImportModal({
               max={availableQuantity}
               value={quantity}
               onChange={handleQty}
+              ref={qtyRef}
               className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              Available:{" "}
-              {availableQuantity}
+              Available: {availableQuantity}
             </p>
           </div>
 
           {/* SUMMARY */}
           <div className="rounded-2xl border border-slate-200 p-4">
-            <p className="text-sm text-slate-500">
-              Order Summary
-            </p>
+            <p className="text-sm text-slate-500">Order Summary</p>
 
             <div className="mt-3 flex justify-between text-sm">
               <span>Subtotal</span>
@@ -211,16 +217,10 @@ export default function ImportModal({
 
             <button
               type="submit"
-              disabled={
-                loading ||
-                quantity >
-                  availableQuantity
-              }
+              disabled={loading || quantity > availableQuantity}
               className="flex-1 rounded-2xl bg-slate-900 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
             >
-              {loading
-                ? "Processing..."
-                : "Confirm Import"}
+              {loading ? "Processing..." : "Confirm Import"}
             </button>
           </div>
         </form>

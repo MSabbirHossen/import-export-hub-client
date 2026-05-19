@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { FaUser, FaEdit, FaArrowLeft, FaCamera } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
+import { getRoleLabel } from "../utils/roleUtils";
 
 export default function MyProfilePage() {
   const { user, loading } = useAuth();
@@ -93,10 +94,7 @@ export default function MyProfilePage() {
                 <span className="inline-flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-sm font-semibold text-base-content">
                   Role:
                   <span className="font-black">
-                    {user?.role
-                      ? String(user.role).charAt(0).toUpperCase() +
-                        String(user.role).slice(1)
-                      : "Not set"}
+                    {getRoleLabel(user?.role)}
                   </span>
                 </span>
               </div>

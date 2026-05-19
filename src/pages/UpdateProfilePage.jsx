@@ -13,6 +13,7 @@ import { auth, db } from "../config/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { useAuth } from "../context/AuthContext";
 import { userAPI } from "../utils/api";
+import { ROLE_OPTIONS, getRoleLabel, normalizeRole } from "../utils/roleUtils";
 import { showError, showSuccess } from "../utils/helpers";
 
 export default function UpdateProfilePage() {
@@ -33,7 +34,7 @@ export default function UpdateProfilePage() {
       setName(user?.displayName || "");
       setPhotoURL(user?.photoURL || "");
       setImagePreview(user?.photoURL || "");
-      setRole(user?.role || "importer");
+      setRole(normalizeRole(user?.role) || "importer");
     }
   }, [user]);
 
@@ -90,10 +91,12 @@ export default function UpdateProfilePage() {
       });
 
       // Update Firestore document
+      const nextRole = normalizeRole(role) || "importer";
+
       await updateDoc(doc(db, "users", user.uid), {
         name: name.trim(),
         photoURL: photoURL.trim(),
-        role,
+        role: nextRole,
       });
 
       // Sync with backend API so server-side user record also updates
@@ -101,7 +104,7 @@ export default function UpdateProfilePage() {
         await userAPI.updateProfile({
           displayName: name.trim(),
           photoURL: photoURL.trim(),
-          role,
+          role: nextRole,
         });
       } catch (err) {
         console.warn("Failed to sync profile with backend:", err);
@@ -261,40 +264,31 @@ export default function UpdateProfilePage() {
                     Account Role
                   </span>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40">
-                      <input
-                        type="radio"
-                        name="role"
-                        value="importer"
-                        checked={role === "importer"}
-                        onChange={(e) => setRole(e.target.value)}
-                        className="radio radio-primary"
-                      />
-                      <span>
-                        <span className="block font-semibold">Importer</span>
-                        <span className="text-sm text-base-content/60">
-                          Buy and import products
-                        </span>
-                      </span>
-                    </label>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {ROLE_OPTIONS.map((option) => (
+                      <label
+                        key={option.value}
+                        className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40"
+                      >
+                        <input
+                          type="radio"
+                          name="role"
+                          value={option.value}
+                          checked={role === option.value}
+                          onChange={(e) => setRole(e.target.value)}
+                          className="radio radio-primary"
+                        />
 
-                    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-4 transition hover:border-primary/40">
-                      <input
-                        type="radio"
-                        name="role"
-                        value="exporter"
-                        checked={role === "exporter"}
-                        onChange={(e) => setRole(e.target.value)}
-                        className="radio radio-primary"
-                      />
-                      <span>
-                        <span className="block font-semibold">Exporter</span>
-                        <span className="text-sm text-base-content/60">
-                          List and manage products
+                        <span>
+                          <span className="block font-semibold">
+                            {option.label}
+                          </span>
+                          <span className="text-sm text-base-content/60">
+                            {option.description}
+                          </span>
                         </span>
-                      </span>
-                    </label>
+                      </label>
+                    ))}
                   </div>
                 </div>
 

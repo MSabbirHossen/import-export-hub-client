@@ -3,6 +3,15 @@
 import { useState, useCallback } from "react";
 import { importAPI } from "../utils/api";
 
+const getApiErrorMessage = (err, fallback = "Something went wrong") =>
+  err.response?.data?.message || err.message || fallback;
+
+const getResponseData = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
 export function useImports() {
   const [imports, setImports] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -20,7 +29,7 @@ export function useImports() {
           importerId: userId,
         });
         const newImport = response.data || response;
-        setImports([newImport, ...imports]);
+        setImports((prev) => [newImport, ...prev]);
         return newImport;
       } catch (err) {
         const errorMsg = err.response?.data?.message || err.message;
@@ -35,16 +44,16 @@ export function useImports() {
   );
 
   // Fetch all imports for a user via Backend API
-  const fetchUserImports = useCallback(async (userId) => {
+  const fetchUserImports = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const response = await importAPI.getAll();
-      const importsData = Array.isArray(response) ? response : response.data || [];
+      const importsData = getResponseData(response);
       setImports(importsData);
       return importsData;
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message;
+      const errorMsg = getApiErrorMessage(err, "Error fetching imports");
       setError(errorMsg);
       console.error("❌ Error fetching imports:", err);
       return [];
@@ -59,7 +68,7 @@ export function useImports() {
       setLoading(true);
       setError(null);
       const response = await importAPI.getByProductId(productId);
-      const importsData = Array.isArray(response) ? response : response.data || [];
+      const importsData = getResponseData(response);
       return importsData;
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message;
@@ -95,7 +104,9 @@ export function useImports() {
       setError(null);
       const response = await importAPI.update(importId, updateData);
       const updatedImport = response.data || response;
-      setImports(imports.map(i => i._id === importId ? updatedImport : i));
+      setImports((prev) =>
+        prev.map((i) => (i._id === importId ? updatedImport : i)),
+      );
       return updatedImport;
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message;
@@ -105,7 +116,7 @@ export function useImports() {
     } finally {
       setLoading(false);
     }
-  }, [imports]);
+  }, []);
 
   // Remove import via Backend API
   const removeImport = useCallback(async (importId) => {

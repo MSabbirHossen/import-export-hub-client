@@ -124,7 +124,7 @@ export function useProducts() {
       });
       // Response will have the created product
       const newProduct = response.data || response;
-      setProducts([newProduct, ...products]);
+      setProducts((prev) => [newProduct, ...prev]);
       return newProduct;
     } catch (err) {
       const errorMsg = getApiErrorMessage(err, "Error adding product");
@@ -134,7 +134,7 @@ export function useProducts() {
     } finally {
       setLoading(false);
     }
-  }, [products]);
+  }, []);
 
   // Update product via Backend API
   const updateProduct = useCallback(async (productId, updateData) => {
@@ -145,7 +145,9 @@ export function useProducts() {
         ...updateData,
       });
       const updatedProduct = response.data || response;
-      setProducts(products.map(p => p._id === productId ? updatedProduct : p));
+      setProducts((prev) =>
+        prev.map((p) => (p._id === productId ? updatedProduct : p)),
+      );
       return updatedProduct;
     } catch (err) {
       const errorMsg = getApiErrorMessage(err, "Error updating product");
@@ -155,7 +157,7 @@ export function useProducts() {
     } finally {
       setLoading(false);
     }
-  }, [products]);
+  }, []);
 
   // Delete product via Backend API
   const deleteProduct = useCallback(async (productId) => {
@@ -163,7 +165,7 @@ export function useProducts() {
       setLoading(true);
       setError(null);
       await productAPI.delete(productId);
-      setProducts(products.filter(p => p._id !== productId));
+      setProducts((prev) => prev.filter((p) => p._id !== productId));
     } catch (err) {
       const errorMsg = getApiErrorMessage(err);
       setError(errorMsg);
@@ -172,7 +174,7 @@ export function useProducts() {
     } finally {
       setLoading(false);
     }
-  }, [products]);
+  }, []);
 
   return {
     products,

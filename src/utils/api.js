@@ -42,43 +42,34 @@ api.interceptors.request.use(
 // Response interceptor - handles errors and token expiration
 api.interceptors.response.use(
   (response) => {
-    // API returns: { status, message, data: {...}, timestamp }
-    // For paginated responses: { status, message, data: { data: [...], pagination: {...} }, timestamp }
-    // For single resource: { status, message, data: {...product}, timestamp }
-
-    const { data } = response.data;
-
-    // Check if this is a paginated response
-    if (
-      data &&
-      typeof data === "object" &&
-      "data" in data &&
-      "pagination" in data
-    ) {
-      // Paginated response: return { data: [...], pagination: {...} }
-      return data;
-    }
-
-    // For single resource or error responses, return the full response
-    return response.data;
+    // Backend now returns standardized payload: { success, message, data, pagination, timestamp }
+    return (
+      response.data || {
+        success: false,
+        message: "No response data",
+        data: null,
+      }
+    );
   },
   (error) => {
     const errorMessage = error.response?.data?.message || error.message;
 
-    // Handle 401 Unauthorized - token expired or invalid
+    // Do not perform forced redirects here; surface error to caller for controlled handling
     if (error.response?.status === 401) {
-      console.warn("⚠️ Unauthorized access - redirecting to login");
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
-      window.location.href = "/login";
+      console.warn("⚠️ Unauthorized access - token may be invalid or expired");
+      // Optionally clear local caches; do not navigate automatically
+      try {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+      } catch (e) {
+        // ignore
+      }
     }
 
-    // Handle 403 Forbidden - user doesn't have permission
     if (error.response?.status === 403) {
       console.error("❌ Forbidden:", errorMessage);
     }
 
-    // Log error for debugging
     console.error("API Error:", {
       status: error.response?.status,
       message: errorMessage,

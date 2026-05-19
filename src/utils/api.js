@@ -107,12 +107,20 @@ export const productAPI = {
 
   // Get user's products (protected)
   getMyProducts: () => api.get("/products/exports/my-exports"),
+
+  // Download user's products as CSV (protected)
+  exportMyProductsCsv: () =>
+    api.get("/products/exports/my-exports/csv", {
+      responseType: "blob",
+      headers: { Accept: "text/csv" },
+    }),
 };
 
 // Import API Endpoints
 export const importAPI = {
   // Get all imports for user (protected)
-  getAll: () => api.get("/imports/my-imports"),
+  getAll: (page = 1, limit = 10) =>
+    api.get("/imports/my-imports", { params: { page, limit } }),
 
   // Get single import by ID (protected)
   getById: (importId) => api.get(`/imports/${importId}`),
@@ -156,6 +164,13 @@ export const analyticsAPI = {
 
   // Get product analytics (protected)
   getProducts: () => api.get("/analytics/products"),
+
+  // Download user's imports as CSV (protected)
+  exportMyImportsCsv: () =>
+    api.get("/analytics/export/imports", {
+      responseType: "blob",
+      headers: { Accept: "text/csv" },
+    }),
 };
 
 // Notification API Endpoints

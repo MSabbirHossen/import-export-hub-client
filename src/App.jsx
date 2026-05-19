@@ -35,7 +35,7 @@ export default function App() {
             <Header />
 
             {/* Main Content */}
-            <main className="flex-grow">
+            <main className="grow">
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<HomePage />} />
@@ -46,13 +46,20 @@ export default function App() {
                   element={<ForgotPasswordPage />}
                 />
                 <Route path="/products" element={<AllProductsPage />} />
-                <Route path="/product/:id" element={<ProductDetailsPage />} />
+                <Route
+                  path="/product/:id"
+                  element={
+                    <ProtectedRoute>
+                      <ProductDetailsPage />
+                    </ProtectedRoute>
+                  }
+                />
 
                 {/* Protected Routes */}
                 <Route
                   path="/add-export"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute allowedRoles={["exporter"]}>
                       <AddExportPage />
                     </ProtectedRoute>
                   }
@@ -60,7 +67,7 @@ export default function App() {
                 <Route
                   path="/my-exports"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute allowedRoles={["exporter"]}>
                       <MyExportsPage />
                     </ProtectedRoute>
                   }
@@ -68,7 +75,7 @@ export default function App() {
                 <Route
                   path="/my-imports"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute allowedRoles={["importer"]}>
                       <MyImportsPage />
                     </ProtectedRoute>
                   }

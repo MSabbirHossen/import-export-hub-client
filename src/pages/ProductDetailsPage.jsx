@@ -6,6 +6,7 @@ import { FaStar, FaArrowLeft } from "react-icons/fa";
 
 import ImportModal from "../components/ImportModal";
 
+import { useAuth } from "../context/AuthContext";
 import { productAPI } from "../utils/api";
 
 import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
@@ -16,12 +17,14 @@ export default function ProductDetailsPage() {
   const { id } = useParams();
 
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [product, setProduct] = useState(null);
 
   const [loading, setLoading] = useState(true);
 
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const canImport = user?.role === "importer";
 
   // =========================================
   // FETCH PRODUCT
@@ -181,17 +184,23 @@ export default function ProductDetailsPage() {
 
             {/* ACTION PANEL */}
             <div className="sticky bottom-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-xl">
-              <button
-                onClick={() => setImportModalOpen(true)}
-                disabled={quantity === 0}
-                className="w-full rounded-2xl bg-base-content py-4 font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-              >
-                {quantity > 0 ? "Import This Product" : "Out of Stock"}
-              </button>
+              {canImport ? (
+                <button
+                  onClick={() => setImportModalOpen(true)}
+                  disabled={quantity === 0}
+                  className="btn btn-primary w-full rounded-2xl py-4 text-base font-semibold disabled:opacity-50"
+                >
+                  {quantity > 0 ? "Import This Product" : "Out of Stock"}
+                </button>
+              ) : (
+                <div className="rounded-2xl border border-base-300 bg-base-200 p-4 text-sm text-base-content/70">
+                  Import actions are available to importer accounts only.
+                </div>
+              )}
 
               <button
                 onClick={() => navigate("/products")}
-                className="mt-3 w-full rounded-2xl border border-base-300 py-3 font-semibold text-base-content hover:bg-base-200"
+                className="btn btn-outline mt-3 w-full rounded-2xl py-3 text-base font-semibold"
               >
                 Browse More Products
               </button>

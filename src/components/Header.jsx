@@ -55,26 +55,32 @@ export default function Header() {
 
       {user && (
         <>
-          <Link
-            to="/my-exports"
-            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-          >
-            My Exports
-          </Link>
+          {user.role === "exporter" && (
+            <>
+              <Link
+                to="/my-exports"
+                className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+              >
+                My Exports
+              </Link>
 
-          <Link
-            to="/my-imports"
-            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-          >
-            My Imports
-          </Link>
+              <Link
+                to="/add-export"
+                className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+              >
+                Add Export
+              </Link>
+            </>
+          )}
 
-          <Link
-            to="/add-export"
-            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-          >
-            Add Export
-          </Link>
+          {user.role === "importer" && (
+            <Link
+              to="/my-imports"
+              className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
+            >
+              My Imports
+            </Link>
+          )}
 
           <Link
             to="/my-profile"
@@ -103,7 +109,7 @@ export default function Header() {
             <div className="relative">
               <div className="absolute inset-0 bg-primary blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-300 rounded-full" />
 
-              <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-info flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-info shadow-lg shadow-primary/20">
                 <FiPackage className="text-white text-lg" />
               </div>
             </div>
@@ -251,29 +257,35 @@ export default function Header() {
 
               {user && (
                 <>
-                  <Link
-                    to="/my-exports"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-ghost justify-start rounded-xl"
-                  >
-                    My Exports
-                  </Link>
+                  {user.role === "exporter" && (
+                    <>
+                      <Link
+                        to="/my-exports"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="btn btn-ghost justify-start rounded-xl"
+                      >
+                        My Exports
+                      </Link>
 
-                  <Link
-                    to="/my-imports"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-ghost justify-start rounded-xl"
-                  >
-                    My Imports
-                  </Link>
+                      <Link
+                        to="/add-export"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="btn btn-ghost justify-start rounded-xl"
+                      >
+                        Add Export
+                      </Link>
+                    </>
+                  )}
 
-                  <Link
-                    to="/add-export"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-ghost justify-start rounded-xl"
-                  >
-                    Add Export
-                  </Link>
+                  {user.role === "importer" && (
+                    <Link
+                      to="/my-imports"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="btn btn-ghost justify-start rounded-xl"
+                    >
+                      My Imports
+                    </Link>
+                  )}
 
                   <Link
                     to="/my-profile"

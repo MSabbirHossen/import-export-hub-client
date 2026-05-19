@@ -21,18 +21,70 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const syncAuthenticatedUser = async (firebaseUser) => {
+    if (!firebaseUser) {
+      setUser(null);
+      return null;
+    }
+
+    try {
+      await firebaseUser.getIdToken(true);
+
+      const response = await userAPI.getFirebaseProfile();
+      const profile = response?.data || {};
+
+      const mergedUser = {
+        ...firebaseUser,
+        ...profile,
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
+        displayName: profile.displayName || firebaseUser.displayName,
+        photoURL: profile.photoURL || firebaseUser.photoURL,
+        role: profile.role || firebaseUser.role || "importer",
+      };
+
+      setUser(mergedUser);
+      return mergedUser;
+    } catch (err) {
+      const fallbackUser = {
+        ...firebaseUser,
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
+        displayName: firebaseUser.displayName,
+        photoURL: firebaseUser.photoURL,
+        role: firebaseUser.role || "importer",
+      };
+
+      setUser(fallbackUser);
+      return fallbackUser;
+    }
+  };
+
   // Monitor auth state changes in real-time
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
+      try {
+        if (currentUser) {
+          await syncAuthenticatedUser(currentUser);
+        } else {
+          setUser(null);
+        }
+      } finally {
+        setLoading(false);
+      }
     });
 
     return unsubscribe;
   }, []);
 
   // Register new user with email and password
-  const register = async (email, password, name, photoURL) => {
+  const register = async (
+    email,
+    password,
+    name,
+    photoURL,
+    role = "importer",
+  ) => {
     try {
       setError(null);
       // Validate password: min 6 chars, 1 uppercase, 1 lowercase
@@ -65,7 +117,7 @@ export function AuthProvider({ children }) {
         email: email,
         name: name,
         photoURL: photoURL,
-        role: "importer", // Default role
+        role,
         createdAt: new Date(),
       });
 
@@ -75,10 +127,10 @@ export function AuthProvider({ children }) {
       await userAPI.register({
         displayName: name,
         photoURL,
-        role: "both",
+        role,
       });
 
-      return result.user;
+      return syncAuthenticatedUser(result.user);
     } catch (err) {
       setError(err.message);
       throw err;
@@ -90,7 +142,7 @@ export function AuthProvider({ children }) {
     try {
       setError(null);
       const result = await signInWithEmailAndPassword(auth, email, password);
-      return result.user;
+      return syncAuthenticatedUser(result.user);
     } catch (err) {
       setError(err.message);
       throw err;
@@ -113,10 +165,14 @@ export function AuthProvider({ children }) {
           email: user.email,
           name: user.displayName,
           photoURL: user.photoURL,
-          role: "importer", // Default role
+          role: "importer",
           createdAt: new Date(),
         });
       }
+
+      const existingRole = userDoc.exists()
+        ? userDoc.data()?.role || "importer"
+        : "importer";
 
       // Ensure token is issued and ready before calling backend
       await user.getIdToken(true);
@@ -124,10 +180,10 @@ export function AuthProvider({ children }) {
       await userAPI.register({
         displayName: user.displayName,
         photoURL: user.photoURL,
-        role: "both",
+        role: existingRole,
       });
 
-      return user;
+      return syncAuthenticatedUser(user);
     } catch (err) {
       setError(err.message);
       throw err;

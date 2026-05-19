@@ -44,11 +44,11 @@ export function useImports() {
   );
 
   // Fetch all imports for a user via Backend API
-  const fetchUserImports = useCallback(async () => {
+  const fetchUserImports = useCallback(async (page = 1, limit = 10) => {
     try {
       setLoading(true);
       setError(null);
-      const response = await importAPI.getAll();
+      const response = await importAPI.getAll(page, limit);
       const importsData = getResponseData(response);
       setImports(importsData);
       return importsData;
@@ -56,6 +56,45 @@ export function useImports() {
       const errorMsg = getApiErrorMessage(err, "Error fetching imports");
       setError(errorMsg);
       console.error("❌ Error fetching imports:", err);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Fetch all imports for a user by walking all pages
+  const fetchAllUserImports = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const pageSize = 100;
+      let currentPage = 1;
+      let collectedImports = [];
+      let totalPages = 1;
+
+      while (currentPage <= totalPages) {
+        const response = await importAPI.getAll(currentPage, pageSize);
+        const pageImports = getResponseData(response);
+
+        collectedImports = collectedImports.concat(pageImports);
+
+        const pagination = response?.pagination;
+        totalPages = pagination?.pages || currentPage;
+
+        if (!pagination || pageImports.length < pageSize) {
+          break;
+        }
+
+        currentPage += 1;
+      }
+
+      setImports(collectedImports);
+      return collectedImports;
+    } catch (err) {
+      const errorMsg = getApiErrorMessage(err, "Error fetching imports");
+      setError(errorMsg);
+      console.error("❌ Error fetching all imports:", err);
       return [];
     } finally {
       setLoading(false);
@@ -141,6 +180,7 @@ export function useImports() {
     error,
     addImport,
     fetchUserImports,
+    fetchAllUserImports,
     fetchProductImports,
     getImportById,
     updateImport,

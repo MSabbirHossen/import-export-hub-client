@@ -121,7 +121,7 @@ export default function HomePage() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4 }}
-            className="relative"
+            className="relative hidden md:block"
           >
             <div className="rounded-4xl border border-base-300 bg-base-100 p-6 shadow-2xl shadow-base-300/50">
               <img

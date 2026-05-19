@@ -89,8 +89,8 @@ export default function ProductCard({ product }) {
           className="
             mt-2 w-full rounded-2xl
             bg-base-content py-3 text-center
-            font-semibold text-white
-            transition hover:opacity-90
+            font-semibold text-white dark:text-black
+            hover:opacity-80 transition-opacity
           "
         >
           View Details

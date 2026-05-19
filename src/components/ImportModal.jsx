@@ -101,7 +101,7 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
 
       onClose();
 
-      onSuccess?.();
+      onSuccess?.(quantity);
     } catch (err) {
       showError(err.message);
     } finally {
@@ -187,6 +187,12 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
             <p className="mt-2 text-xs text-base-content/60">
               Available: {availableQuantity}
             </p>
+
+            {availableQuantity === 0 && (
+              <p className="mt-2 text-sm font-semibold text-error">
+                Out of Stock
+              </p>
+            )}
           </div>
 
           {/* SUMMARY */}
@@ -226,10 +232,20 @@ export default function ImportModal({ product, isOpen, onClose, onSuccess }) {
 
             <button
               type="submit"
-              disabled={loading || quantity > availableQuantity}
+              disabled={
+                loading ||
+                availableQuantity === 0 ||
+                quantity > availableQuantity
+              }
               className="btn btn-primary flex-1 rounded-2xl py-3 font-semibold disabled:opacity-50"
             >
-              {loading ? "Processing..." : "Confirm Import"}
+              {loading
+                ? "Processing..."
+                : availableQuantity === 0
+                  ? "Out of Stock"
+                  : quantity > availableQuantity
+                    ? "Insufficient Quantity"
+                    : "Confirm Import"}
             </button>
           </div>
         </form>

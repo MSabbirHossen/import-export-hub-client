@@ -176,6 +176,23 @@ export function useProducts() {
     }
   }, []);
 
+  // Optimistically update available quantity for a product in local state
+  const updateAvailableQuantity = useCallback((productId, decrement = 0) => {
+    setProducts((prev) =>
+      prev.map((p) => {
+        if (p._id !== productId) return p;
+
+        const current = Number(p.availableQuantity ?? p.quantity ?? 0);
+        const next = Math.max(0, current - Number(decrement || 0));
+
+        return {
+          ...p,
+          availableQuantity: next,
+        };
+      }),
+    );
+  }, []);
+
   return {
     products,
     loading,
@@ -188,5 +205,6 @@ export function useProducts() {
     addProduct,
     updateProduct,
     deleteProduct,
+    updateAvailableQuantity,
   };
 }

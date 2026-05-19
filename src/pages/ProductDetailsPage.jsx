@@ -214,7 +214,16 @@ export default function ProductDetailsPage() {
         product={product}
         isOpen={importModalOpen}
         onClose={() => setImportModalOpen(false)}
-        onSuccess={() => window.location.reload()}
+        onSuccess={(qty) =>
+          setProduct((prev) => ({
+            ...prev,
+            availableQuantity: Math.max(
+              0,
+              Number(prev?.availableQuantity ?? prev?.quantity ?? 0) -
+                Number(qty || 0),
+            ),
+          }))
+        }
       />
     </main>
   );

@@ -14,7 +14,7 @@ export default function MyProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-base-100">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
@@ -22,7 +22,7 @@ export default function MyProfilePage() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-base-100">
         <div className="text-center">
           <p className="mb-4 text-lg text-slate-600">
             Please log in to view your profile
@@ -39,14 +39,14 @@ export default function MyProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12">
+    <main className="min-h-screen bg-base-100 py-12 text-base-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* BACK BUTTON */}
         <motion.button
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={() => navigate(-1)}
-          className="mb-8 flex items-center gap-2 text-slate-600 hover:text-slate-900 transition"
+          className="mb-8 flex items-center gap-2 text-base-content/70 transition hover:text-base-content"
         >
           <FaArrowLeft />
           Back
@@ -58,9 +58,9 @@ export default function MyProfilePage() {
           animate={{ opacity: 1, y: 0 }}
           className="mx-auto max-w-2xl"
         >
-          <div className="rounded-3xl bg-white shadow-lg overflow-hidden">
+          <div className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-lg">
             {/* PROFILE HEADER BACKGROUND */}
-            <div className="h-32 bg-gradient-to-r from-blue-500 to-blue-600"></div>
+            <div className="h-32 bg-gradient-to-r from-primary to-secondary"></div>
 
             {/* PROFILE CONTENT */}
             <div className="px-6 sm:px-8 pb-8 sm:pb-10">
@@ -71,55 +71,55 @@ export default function MyProfilePage() {
                     <img
                       src={user.photoURL}
                       alt={user?.displayName || "User"}
-                      className="w-32 h-32 rounded-2xl border-4 border-white object-cover shadow-lg"
+                      className="h-32 w-32 rounded-2xl border-4 border-base-100 object-cover shadow-lg"
                     />
                   ) : (
-                    <div className="w-32 h-32 rounded-2xl border-4 border-white bg-slate-200 flex items-center justify-center shadow-lg">
-                      <FaCamera className="text-3xl text-slate-400" />
+                    <div className="flex h-32 w-32 items-center justify-center rounded-2xl border-4 border-base-100 bg-base-200 shadow-lg">
+                      <FaCamera className="text-3xl text-base-content/40" />
                     </div>
                   )}
                 </div>
 
                 <div className="flex-1">
-                  <h1 className="text-3xl font-black text-slate-900">
+                  <h1 className="text-3xl font-black text-base-content">
                     {user?.displayName || "User"}
                   </h1>
-                  <p className="text-slate-600 mt-1">{user?.email}</p>
+                  <p className="mt-1 text-base-content/70">{user?.email}</p>
                 </div>
               </div>
 
               {/* PROFILE INFO */}
               <div className="space-y-6 mb-8">
                 {/* NAME */}
-                <div className="border-b border-slate-200 pb-6">
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <div className="border-b border-base-300 pb-6">
+                  <label className="mb-2 block text-sm font-semibold text-base-content/70">
                     Full Name
                   </label>
-                  <p className="text-lg text-slate-900">
+                  <p className="text-lg text-base-content">
                     {user?.displayName || "Not provided"}
                   </p>
                 </div>
 
                 {/* EMAIL */}
-                <div className="border-b border-slate-200 pb-6">
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <div className="border-b border-base-300 pb-6">
+                  <label className="mb-2 block text-sm font-semibold text-base-content/70">
                     Email Address
                   </label>
-                  <p className="text-lg text-slate-900">{user?.email}</p>
+                  <p className="text-lg text-base-content">{user?.email}</p>
                 </div>
 
                 {/* PHOTO URL */}
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  <label className="mb-2 block text-sm font-semibold text-base-content/70">
                     Photo URL
                   </label>
-                  <p className="text-lg text-slate-900 break-all">
+                  <p className="text-lg break-all text-base-content">
                     {user?.photoURL ? (
                       <a
                         href={user.photoURL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-700 underline"
+                        className="text-primary underline hover:opacity-80"
                       >
                         {user.photoURL}
                       </a>
@@ -136,11 +136,11 @@ export default function MyProfilePage() {
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate("/update-profile")}
                 className="
-                  w-full flex items-center justify-center gap-3
-                  rounded-2xl bg-blue-600
+                  flex w-full items-center justify-center gap-3
+                  rounded-2xl bg-primary
                   px-6 py-4
-                  font-semibold text-white
-                  transition hover:bg-blue-700
+                  font-semibold text-primary-content
+                  transition hover:opacity-90
                   shadow-lg hover:shadow-xl
                 "
               >
@@ -156,15 +156,15 @@ export default function MyProfilePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mx-auto max-w-2xl mt-8 rounded-2xl bg-blue-50 border border-blue-200 p-6"
+          className="mx-auto mt-8 max-w-2xl rounded-2xl border border-primary/20 bg-primary/10 p-6"
         >
           <div className="flex gap-4">
-            <FaUser className="text-blue-600 text-xl mt-1 flex-shrink-0" />
+            <FaUser className="mt-1 flex-shrink-0 text-xl text-primary" />
             <div>
-              <h3 className="font-semibold text-blue-900 mb-2">
+              <h3 className="mb-2 font-semibold text-base-content">
                 Profile Information
               </h3>
-              <p className="text-sm text-blue-800">
+              <p className="text-sm text-base-content/70">
                 Keep your profile information up to date to ensure accurate
                 communication with other traders on the platform.
               </p>

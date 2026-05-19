@@ -35,6 +35,8 @@ const getSavedTheme = () => {
 
 // Apply theme to DOM
 const applyTheme = (theme) => {
+  if (typeof document === "undefined") return;
+
   const root = document.documentElement;
 
   // DaisyUI theme
@@ -46,6 +48,8 @@ const applyTheme = (theme) => {
 
   // Better browser native UI rendering
   root.style.colorScheme = theme;
+
+  document.body.classList.add("bg-base-100", "text-base-content");
 };
 
 // ======================================================
@@ -81,6 +85,8 @@ export function ThemeProvider({ children }) {
   // ======================================================
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const mediaQuery = window.matchMedia(
       "(prefers-color-scheme: dark)",
     );

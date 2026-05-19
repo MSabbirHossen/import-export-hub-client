@@ -10,17 +10,11 @@ import ProductCard from "../components/ProductCard";
 import { searchByName } from "../utils/helpers";
 
 export default function AllProductsPage() {
-  const {
-    products,
-    loading,
-    fetchProducts,
-  } = useProducts();
+  const { products, loading, fetchProducts } = useProducts();
 
-  const [filteredProducts, setFilteredProducts] =
-    useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
 
-  const [searchTerm, setSearchTerm] =
-    useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   // ======================================================
   // FETCH PRODUCTS
@@ -40,42 +34,36 @@ export default function AllProductsPage() {
     if (!searchTerm.trim()) {
       setFilteredProducts(products);
     } else {
-      const filtered = searchByName(
-        products,
-        searchTerm
-      );
+      const filtered = searchByName(products, searchTerm);
 
       setFilteredProducts(filtered);
     }
   }, [products, searchTerm]);
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-base-100 text-base-content">
       {/* ================================================= */}
       {/* HERO */}
       {/* ================================================= */}
 
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-base-300 bg-base-100">
         <div className="container mx-auto px-4 py-20">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             className="max-w-3xl"
           >
-            <p className="mb-4 inline-flex rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+            <p className="mb-4 inline-flex rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
               Global Product Marketplace
             </p>
 
             <h1 className="text-5xl font-black leading-tight">
               Discover Products
-              <span className="block text-blue-600">
-                From Around The World
-              </span>
+              <span className="block text-primary">From Around The World</span>
             </h1>
 
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
-              Explore trusted import and export
-              products from verified suppliers
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-base-content/70">
+              Explore trusted import and export products from verified suppliers
               and global businesses.
             </p>
           </motion.div>
@@ -86,41 +74,36 @@ export default function AllProductsPage() {
       {/* SEARCH */}
       {/* ================================================= */}
 
-      <section className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur-xl">
+      <section className="sticky top-0 z-20 border-b border-base-300 bg-base-100/80 backdrop-blur-xl">
         <div className="container mx-auto px-4 py-5">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* SEARCH BOX */}
             <div className="relative w-full max-w-xl">
-              <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-xl text-slate-400" />
+              <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-xl text-base-content/40" />
 
               <input
                 type="text"
                 placeholder="Search products by name..."
                 value={searchTerm}
-                onChange={(e) =>
-                  setSearchTerm(e.target.value)
-                }
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="
                   w-full rounded-2xl border border-slate-300
-                  bg-white py-4 pl-14 pr-5
+                  bg-base-100 py-4 pl-14 pr-5
                   outline-none transition
-                  placeholder:text-slate-400
-                  focus:border-blue-500
-                  focus:ring-4 focus:ring-blue-100
+                  placeholder:text-base-content/40
+                  focus:border-primary
+                  focus:ring-4 focus:ring-primary/10
                 "
               />
             </div>
 
             {/* RESULTS */}
-            <div className="flex items-center gap-3 text-sm text-slate-500">
-              <span className="font-semibold text-slate-900">
+            <div className="flex items-center gap-3 text-sm text-base-content/60">
+              <span className="font-semibold text-base-content">
                 {filteredProducts.length}
               </span>
-
               product
-              {filteredProducts.length !== 1 &&
-                "s"}{" "}
-              found
+              {filteredProducts.length !== 1 && "s"} found
             </div>
           </div>
         </div>
@@ -137,18 +120,18 @@ export default function AllProductsPage() {
             {[...Array(6)].map((_, index) => (
               <div
                 key={index}
-                className="overflow-hidden rounded-3xl border border-slate-200 bg-white"
+                className="overflow-hidden rounded-3xl border border-base-300 bg-base-100"
               >
-                <div className="h-64 animate-pulse bg-slate-200"></div>
+                <div className="h-64 animate-pulse bg-base-200"></div>
 
                 <div className="space-y-4 p-6">
-                  <div className="h-6 w-3/4 animate-pulse rounded bg-slate-200"></div>
+                  <div className="h-6 w-3/4 animate-pulse rounded bg-base-200"></div>
 
-                  <div className="h-4 w-full animate-pulse rounded bg-slate-200"></div>
+                  <div className="h-4 w-full animate-pulse rounded bg-base-200"></div>
 
-                  <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200"></div>
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-base-200"></div>
 
-                  <div className="h-12 animate-pulse rounded-2xl bg-slate-200"></div>
+                  <div className="h-12 animate-pulse rounded-2xl bg-base-200"></div>
                 </div>
               </div>
             ))}
@@ -158,27 +141,20 @@ export default function AllProductsPage() {
             {/* PRODUCTS GRID */}
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {filteredProducts.map(
-                  (product) => (
-                    <ProductCard
-                      key={product._id}
-                      product={product}
-                    />
-                  )
-                )}
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
               </div>
             ) : (
               /* EMPTY STATE */
-              <div className="flex flex-col items-center justify-center rounded-[2rem] border border-slate-200 bg-white px-6 py-24 text-center">
-                <div className="rounded-3xl bg-slate-100 p-6">
-                  <FiSearch className="text-5xl text-slate-400" />
+              <div className="flex flex-col items-center justify-center rounded-4xl border border-base-300 bg-base-100 px-6 py-24 text-center">
+                <div className="rounded-3xl bg-base-200 p-6">
+                  <FiSearch className="text-5xl text-base-content/40" />
                 </div>
 
-                <h2 className="mt-8 text-3xl font-black">
-                  No Products Found
-                </h2>
+                <h2 className="mt-8 text-3xl font-black">No Products Found</h2>
 
-                <p className="mt-4 max-w-md text-slate-500">
+                <p className="mt-4 max-w-md text-base-content/60">
                   {searchTerm
                     ? "We couldn't find products matching your search."
                     : "Products will appear here once suppliers add them."}
@@ -186,15 +162,13 @@ export default function AllProductsPage() {
 
                 {searchTerm && (
                   <button
-                    onClick={() =>
-                      setSearchTerm("")
-                    }
+                    onClick={() => setSearchTerm("")}
                     className="
                       mt-8 inline-flex items-center gap-2
-                      rounded-2xl bg-slate-900
+                      rounded-2xl bg-base-content
                       px-6 py-4
                       font-semibold text-white
-                      transition hover:bg-slate-800
+                      transition hover:opacity-90
                     "
                   >
                     Clear Search

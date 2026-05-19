@@ -39,15 +39,15 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="overflow-hidden bg-slate-50 text-slate-900">
+    <main className="overflow-hidden bg-base-100 text-base-content">
       {/* ================================================= */}
       {/* HERO */}
       {/* ================================================= */}
 
-      <section className="relative border-b border-slate-200">
+      <section className="relative border-b border-base-300">
         {/* Background Glow */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-blue-100 blur-3xl opacity-40"></div>
+          <div className="absolute left-1/2 top-0 h-125 w-125 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl opacity-40"></div>
         </div>
 
         <div className="container relative mx-auto grid min-h-[90vh] items-center gap-16 px-4 py-20 lg:grid-cols-2">
@@ -68,9 +68,7 @@ export default function HomePage() {
               className="mt-8 text-5xl font-black leading-tight md:text-7xl"
             >
               Simplifying
-              <span className="block text-blue-600">
-                Global Trade
-              </span>
+              <span className="block text-blue-600">Global Trade</span>
             </motion.h1>
 
             <motion.p
@@ -79,9 +77,9 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
               className="mt-8 max-w-xl text-lg leading-relaxed text-slate-600"
             >
-              Discover products, connect with suppliers, and
-              grow your import-export business with a modern
-              marketplace built for international trade.
+              Discover products, connect with suppliers, and grow your
+              import-export business with a modern marketplace built for
+              international trade.
             </motion.p>
 
             <motion.div
@@ -103,23 +101,17 @@ export default function HomePage() {
             <div className="mt-14 grid grid-cols-3 gap-6 border-t border-slate-200 pt-8">
               <div>
                 <h3 className="text-3xl font-black">50+</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Countries
-                </p>
+                <p className="mt-2 text-sm text-slate-500">Countries</p>
               </div>
 
               <div>
                 <h3 className="text-3xl font-black">10K+</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Traders
-                </p>
+                <p className="mt-2 text-sm text-slate-500">Traders</p>
               </div>
 
               <div>
                 <h3 className="text-3xl font-black">24/7</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Support
-                </p>
+                <p className="mt-2 text-sm text-slate-500">Support</p>
               </div>
             </div>
           </div>
@@ -131,11 +123,11 @@ export default function HomePage() {
             transition={{ duration: 0.4 }}
             className="relative"
           >
-            <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/50">
+            <div className="rounded-4xl border border-base-300 bg-base-100 p-6 shadow-2xl shadow-base-300/50">
               <img
                 src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1400&auto=format&fit=crop"
                 alt="Global Trade"
-                className="h-[500px] w-full rounded-[1.5rem] object-cover"
+                className="h-125 w-full rounded-3xl object-cover"
               />
             </div>
 
@@ -147,9 +139,7 @@ export default function HomePage() {
                 </div>
 
                 <div>
-                  <h4 className="font-bold">
-                    Growing Marketplace
-                  </h4>
+                  <h4 className="font-bold">Growing Marketplace</h4>
                   <p className="text-sm text-slate-500">
                     Thousands of active listings
                   </p>
@@ -164,7 +154,7 @@ export default function HomePage() {
       {/* MARQUEE */}
       {/* ================================================= */}
 
-      <section className="border-b border-slate-200 bg-white py-5">
+      <section className="border-b border-base-300 bg-base-100 py-5">
         <Marquee gradient={false} speed={40}>
           <div className="flex gap-14 text-sm font-semibold text-slate-600">
             <span>🚢 Fast Global Shipping</span>
@@ -193,8 +183,7 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-5 max-w-2xl text-lg text-slate-600">
-              Explore newly added products from trusted
-              suppliers worldwide.
+              Explore newly added products from trusted suppliers worldwide.
             </p>
           </div>
 
@@ -214,17 +203,12 @@ export default function HomePage() {
         ) : products.length > 0 ? (
           <div className="grid auto-rows-fr grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
-              <ProductCard
-                key={product._id}
-                product={product}
-              />
+              <ProductCard key={product._id} product={product} />
             ))}
           </div>
         ) : (
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-20 text-center">
-            <h3 className="text-3xl font-black">
-              No Products Available
-            </h3>
+          <div className="rounded-4xl border border-base-300 bg-base-100 p-20 text-center">
+            <h3 className="text-3xl font-black">No Products Available</h3>
 
             <p className="mt-4 text-slate-500">
               New products will appear here soon.
@@ -237,7 +221,7 @@ export default function HomePage() {
       {/* FEATURES */}
       {/* ================================================= */}
 
-      <section className="border-y border-slate-200 bg-white py-24">
+      <section className="border-y border-base-300 bg-base-100 py-24">
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-20 max-w-3xl text-center">
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-600">
@@ -249,55 +233,49 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-6 text-lg leading-relaxed text-slate-600">
-              Everything you need to connect with suppliers,
-              manage listings, and trade confidently.
+              Everything you need to connect with suppliers, manage listings,
+              and trade confidently.
             </p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-3">
             {/* CARD */}
-            <div className="group rounded-[2rem] border border-slate-200 bg-slate-50 p-10 transition-all hover:-translate-y-1 hover:bg-white hover:shadow-xl">
+            <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
               <div className="mb-8 inline-flex rounded-2xl bg-blue-100 p-5 text-blue-600">
                 <FaGlobe className="text-3xl" />
               </div>
 
-              <h3 className="text-2xl font-black">
-                Global Reach
-              </h3>
+              <h3 className="text-2xl font-black">Global Reach</h3>
 
               <p className="mt-5 leading-relaxed text-slate-600">
-                Connect with buyers and suppliers from more
-                than 50 countries around the world.
+                Connect with buyers and suppliers from more than 50 countries
+                around the world.
               </p>
             </div>
 
-            <div className="group rounded-[2rem] border border-slate-200 bg-slate-50 p-10 transition-all hover:-translate-y-1 hover:bg-white hover:shadow-xl">
+            <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
               <div className="mb-8 inline-flex rounded-2xl bg-blue-100 p-5 text-blue-600">
                 <FaShippingFast className="text-3xl" />
               </div>
 
-              <h3 className="text-2xl font-black">
-                Fast Logistics
-              </h3>
+              <h3 className="text-2xl font-black">Fast Logistics</h3>
 
               <p className="mt-5 leading-relaxed text-slate-600">
-                Reliable delivery and shipping solutions for
-                international businesses.
+                Reliable delivery and shipping solutions for international
+                businesses.
               </p>
             </div>
 
-            <div className="group rounded-[2rem] border border-slate-200 bg-slate-50 p-10 transition-all hover:-translate-y-1 hover:bg-white hover:shadow-xl">
+            <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
               <div className="mb-8 inline-flex rounded-2xl bg-blue-100 p-5 text-blue-600">
                 <FaLock className="text-3xl" />
               </div>
 
-              <h3 className="text-2xl font-black">
-                Secure Trading
-              </h3>
+              <h3 className="text-2xl font-black">Secure Trading</h3>
 
               <p className="mt-5 leading-relaxed text-slate-600">
-                Safe payments and verified listings help you
-                trade with confidence.
+                Safe payments and verified listings help you trade with
+                confidence.
               </p>
             </div>
           </div>
@@ -309,7 +287,7 @@ export default function HomePage() {
       {/* ================================================= */}
 
       <section className="container mx-auto px-4 py-24">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 px-8 py-20 text-center text-white md:px-16">
+        <div className="relative overflow-hidden rounded-4xl bg-base-content px-8 py-20 text-center text-base-100 md:px-16">
           {/* Glow */}
           <div className="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-600/30 blur-3xl"></div>
 
@@ -322,9 +300,9 @@ export default function HomePage() {
               Ready to Expand Your Business?
             </h2>
 
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
-              Start listing products, connect with global
-              traders, and grow your international business.
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-base-100/80">
+              Start listing products, connect with global traders, and grow your
+              international business.
             </p>
 
             <Link

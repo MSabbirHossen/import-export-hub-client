@@ -16,43 +16,29 @@ import { useAuth } from "../context/AuthContext";
 
 import { useProducts } from "../hooks/useProducts";
 
-import {
-  showError,
-  showSuccess,
-} from "../utils/helpers";
+import { showError, showSuccess } from "../utils/helpers";
 
-import {
-  DEFAULT_PRODUCT_IMAGE,
-} from "../utils/constants";
+import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
 
 export default function MyExportsPage() {
   const { user } = useAuth();
 
-  const {
-    fetchExporterProducts,
-    deleteProduct,
-    updateProduct,
-    loading,
-  } = useProducts();
+  const { fetchExporterProducts, deleteProduct, updateProduct, loading } =
+    useProducts();
 
   const [exports, setExports] = useState([]);
-  const [loadingExports, setLoadingExports] =
-    useState(true);
+  const [loadingExports, setLoadingExports] = useState(true);
 
-  const [editingId, setEditingId] =
-    useState(null);
+  const [editingId, setEditingId] = useState(null);
 
-  const [editForm, setEditForm] = useState(
-    {}
-  );
+  const [editForm, setEditForm] = useState({});
 
   // ======================================================
   // PAGE TITLE
   // ======================================================
 
   useEffect(() => {
-    document.title =
-      "My Exports | ImportHub";
+    document.title = "My Exports | ImportHub";
 
     loadExports();
   }, []);
@@ -66,10 +52,7 @@ export default function MyExportsPage() {
       setLoadingExports(true);
 
       if (user?.uid) {
-        const data =
-          await fetchExporterProducts(
-            user.uid
-          );
+        const data = await fetchExporterProducts(user.uid);
 
         setExports(data || []);
       }
@@ -88,15 +71,11 @@ export default function MyExportsPage() {
     setEditingId(product._id);
     setEditForm({
       ...product,
-      productName:
-        product?.productName || product?.name || "",
-      image:
-        product?.images?.[0] || product?.image || "",
-      unitPrice:
-        product?.unitPrice ?? product?.price ?? "",
+      productName: product?.productName || product?.name || "",
+      image: product?.images?.[0] || product?.image || "",
+      unitPrice: product?.unitPrice ?? product?.price ?? "",
       currency: product?.currency || "USD",
-      quantity:
-        product?.quantity ?? product?.availableQuantity ?? 0,
+      quantity: product?.quantity ?? product?.availableQuantity ?? 0,
       unit: product?.unit || "unit",
       category: product?.category || "",
     });
@@ -109,33 +88,20 @@ export default function MyExportsPage() {
 
   const saveEdit = async () => {
     try {
-      const {
-        image,
-        name,
-        price,
-        availableQuantity,
-        ...rest
-      } = editForm;
+      const { image, name, price, availableQuantity, ...rest } = editForm;
 
-      await updateProduct(
-        editingId,
-        {
-          ...rest,
-          images: image ? [image] : [],
-        }
-      );
+      await updateProduct(editingId, {
+        ...rest,
+        images: image ? [image] : [],
+      });
 
-      showSuccess(
-        "Product updated successfully"
-      );
+      showSuccess("Product updated successfully");
 
       setEditingId(null);
 
       loadExports();
     } catch (error) {
-      showError(
-        "Failed to update product"
-      );
+      showError("Failed to update product");
     }
   };
 
@@ -143,11 +109,9 @@ export default function MyExportsPage() {
   // DELETE
   // ======================================================
 
-  const handleDelete = async (
-    productId
-  ) => {
+  const handleDelete = async (productId) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this product?"
+      "Are you sure you want to delete this product?",
     );
 
     if (!confirmDelete) return;
@@ -155,15 +119,11 @@ export default function MyExportsPage() {
     try {
       await deleteProduct(productId);
 
-      showSuccess(
-        "Product deleted successfully"
-      );
+      showSuccess("Product deleted successfully");
 
       loadExports();
     } catch (error) {
-      showError(
-        "Failed to delete product"
-      );
+      showError("Failed to delete product");
     }
   };
 
@@ -171,10 +131,7 @@ export default function MyExportsPage() {
   // FORM CHANGE
   // ======================================================
 
-  const handleEditChange = (
-    field,
-    value
-  ) => {
+  const handleEditChange = (field, value) => {
     setEditForm((prev) => ({
       ...prev,
       [field]: value,
@@ -187,19 +144,19 @@ export default function MyExportsPage() {
 
   if (loadingExports) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-base-100">
         <span className="loading loading-spinner loading-lg text-blue-600"></span>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-base-100 text-base-content">
       {/* ================================================= */}
       {/* HERO */}
       {/* ================================================= */}
 
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-base-300 bg-base-100">
         <div className="container mx-auto px-4 py-16">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             {/* LEFT */}
@@ -214,44 +171,37 @@ export default function MyExportsPage() {
               }}
               className="max-w-2xl"
             >
-              <p className="mb-4 inline-flex rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+              <p className="mb-4 inline-flex rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
                 Export Management Dashboard
               </p>
 
               <h1 className="text-5xl font-black leading-tight">
                 Manage Your
-                <span className="block text-blue-600">
-                  Global Exports
-                </span>
+                <span className="block text-primary">Global Exports</span>
               </h1>
 
-              <p className="mt-6 text-lg leading-relaxed text-slate-600">
-                Edit, manage, and track all your
-                export products from one
+              <p className="mt-6 text-lg leading-relaxed text-base-content/70">
+                Edit, manage, and track all your export products from one
                 centralized dashboard.
               </p>
             </motion.div>
 
             {/* RIGHT */}
             <div className="flex flex-wrap gap-4">
-              <div className="rounded-3xl border border-slate-200 bg-slate-100 px-6 py-5">
-                <p className="text-sm text-slate-500">
-                  Total Exports
-                </p>
+              <div className="rounded-3xl border border-base-300 bg-base-200 px-6 py-5">
+                <p className="text-sm text-base-content/60">Total Exports</p>
 
-                <h3 className="mt-1 text-3xl font-black">
-                  {exports.length}
-                </h3>
+                <h3 className="mt-1 text-3xl font-black">{exports.length}</h3>
               </div>
 
               <Link
                 to="/add-export"
                 className="
                   inline-flex items-center gap-2
-                  rounded-2xl bg-slate-900
+                  rounded-2xl bg-base-content
                   px-6 py-4
                   font-semibold text-white
-                  transition hover:bg-slate-800
+                  transition hover:opacity-90
                 "
               >
                 <FaPlus />
@@ -273,252 +223,223 @@ export default function MyExportsPage() {
               const productName =
                 product?.productName || product?.name || "Unnamed Product";
               const unitPrice = Number(
-                product?.unitPrice ?? product?.price ?? 0
+                product?.unitPrice ?? product?.price ?? 0,
               );
               const currency = product?.currency || "USD";
               const quantity =
                 product?.quantity ?? product?.availableQuantity ?? 0;
-              const category =
-                product?.category || "Uncategorized";
+              const category = product?.category || "Uncategorized";
               const imageSrc =
-                product?.images?.[0] ||
-                product?.image ||
-                DEFAULT_PRODUCT_IMAGE;
+                product?.images?.[0] || product?.image || DEFAULT_PRODUCT_IMAGE;
 
               return (
-              <motion.div
-                key={product._id}
-                whileHover={{ y: -4 }}
-                className="
-                  overflow-hidden rounded-[2rem]
-                  border border-slate-200
-                  bg-white
+                <motion.div
+                  key={product._id}
+                  whileHover={{ y: -4 }}
+                  className="
+                  overflow-hidden rounded-4xl
+                  border border-base-300
+                  bg-base-100
                   transition hover:shadow-2xl
                 "
-              >
-                {/* IMAGE */}
-                <div className="relative h-64 overflow-hidden bg-slate-100">
-                  <img
-                    src={imageSrc}
-                    alt={productName}
-                    className="h-full w-full object-cover"
-                  />
+                >
+                  {/* IMAGE */}
+                  <div className="relative h-64 overflow-hidden bg-base-200">
+                    <img
+                      src={imageSrc}
+                      alt={productName}
+                      className="h-full w-full object-cover"
+                    />
 
-                  <div className="absolute right-4 top-4 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-lg">
-                    Stock:{" "}
-                    {quantity}
+                    <div className="absolute right-4 top-4 rounded-full bg-base-100 px-4 py-2 text-sm font-semibold text-base-content shadow-lg">
+                      Stock: {quantity}
+                    </div>
                   </div>
-                </div>
 
-                {/* BODY */}
-                <div className="flex h-[420px] flex-col p-6">
-                  {editingId ===
-                  product._id ? (
-                    /* ===================================== */
-                    /* EDIT MODE */
-                    /* ===================================== */
-                    <div className="flex flex-1 flex-col gap-4">
-                      <input
-                        type="text"
-                        value={editForm.productName || ""}
-                        onChange={(e) =>
-                          handleEditChange(
-                            "productName",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Product Name"
-                        className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                      />
-
-                      <input
-                        type="number"
-                        value={editForm.unitPrice || ""}
-                        onChange={(e) =>
-                          handleEditChange(
-                            "unitPrice",
-                            parseFloat(
-                              e.target.value
-                            )
-                          )
-                        }
-                        placeholder="Unit Price"
-                        className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                      />
-
-                      <input
-                        type="text"
-                        value={editForm.currency || ""}
-                        onChange={(e) =>
-                          handleEditChange(
-                            "currency",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Currency"
-                        className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                      />
-
-                      <input
-                        type="number"
-                        value={
-                          editForm.quantity || ""
-                        }
-                        onChange={(e) =>
-                          handleEditChange(
-                            "quantity",
-                            parseInt(
-                              e.target.value
-                            )
-                          )
-                        }
-                        placeholder="Quantity"
-                        className="
-                          rounded-2xl border border-slate-300
-                          px-4 py-3 outline-none
-                          focus:border-blue-500
-                          focus:ring-4 focus:ring-blue-100
-                        "
-                      />
-
-                      <div className="mt-auto flex gap-3">
-                        <button
-                          onClick={saveEdit}
-                          disabled={loading}
+                  {/* BODY */}
+                  <div className="flex h-105 flex-col p-6">
+                    {editingId === product._id ? (
+                      /* ===================================== */
+                      /* EDIT MODE */
+                      /* ===================================== */
+                      <div className="flex flex-1 flex-col gap-4">
+                        <input
+                          type="text"
+                          value={editForm.productName || ""}
+                          onChange={(e) =>
+                            handleEditChange("productName", e.target.value)
+                          }
+                          placeholder="Product Name"
                           className="
+                          rounded-2xl border border-slate-300
+                          px-4 py-3 outline-none
+                          focus:border-blue-500
+                          focus:ring-4 focus:ring-blue-100
+                        "
+                        />
+
+                        <input
+                          type="number"
+                          value={editForm.unitPrice || ""}
+                          onChange={(e) =>
+                            handleEditChange(
+                              "unitPrice",
+                              parseFloat(e.target.value),
+                            )
+                          }
+                          placeholder="Unit Price"
+                          className="
+                          rounded-2xl border border-slate-300
+                          px-4 py-3 outline-none
+                          focus:border-blue-500
+                          focus:ring-4 focus:ring-blue-100
+                        "
+                        />
+
+                        <input
+                          type="text"
+                          value={editForm.currency || ""}
+                          onChange={(e) =>
+                            handleEditChange("currency", e.target.value)
+                          }
+                          placeholder="Currency"
+                          className="
+                          rounded-2xl border border-slate-300
+                          px-4 py-3 outline-none
+                          focus:border-blue-500
+                          focus:ring-4 focus:ring-blue-100
+                        "
+                        />
+
+                        <input
+                          type="number"
+                          value={editForm.quantity || ""}
+                          onChange={(e) =>
+                            handleEditChange(
+                              "quantity",
+                              parseInt(e.target.value),
+                            )
+                          }
+                          placeholder="Quantity"
+                          className="
+                          rounded-2xl border border-slate-300
+                          px-4 py-3 outline-none
+                          focus:border-blue-500
+                          focus:ring-4 focus:ring-blue-100
+                        "
+                        />
+
+                        <div className="mt-auto flex gap-3">
+                          <button
+                            onClick={saveEdit}
+                            disabled={loading}
+                            className="
                             flex-1 rounded-2xl
                             bg-slate-900 px-5 py-3
                             font-semibold text-white
                             transition hover:bg-slate-800
                           "
-                        >
-                          Save Changes
-                        </button>
+                          >
+                            Save Changes
+                          </button>
 
-                        <button
-                          onClick={cancelEdit}
-                          className="
+                          <button
+                            onClick={cancelEdit}
+                            className="
                             rounded-2xl border
                             border-slate-300
                             px-5 py-3
                             font-semibold
-                            transition hover:bg-slate-100
+                            transition hover:bg-base-200
                           "
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    /* ===================================== */
-                    /* DISPLAY MODE */
-                    /* ===================================== */
-                    <>
-                      {/* COUNTRY */}
-                      <div className="mb-4 flex items-center justify-between">
-                        <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
-                          {category}
-                        </span>
-
-                        <div className="rounded-full bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700">
-                          Qty:{" "}
-                          {quantity}
+                          >
+                            Cancel
+                          </button>
                         </div>
                       </div>
+                    ) : (
+                      /* ===================================== */
+                      /* DISPLAY MODE */
+                      /* ===================================== */
+                      <>
+                        {/* COUNTRY */}
+                        <div className="mb-4 flex items-center justify-between">
+                          <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+                            {category}
+                          </span>
 
-                      {/* NAME */}
-                      <h2 className="line-clamp-2 text-2xl font-black leading-snug">
-                        {productName}
-                      </h2>
+                          <div className="rounded-full bg-base-200 px-3 py-2 text-sm font-semibold text-base-content/70">
+                            Qty: {quantity}
+                          </div>
+                        </div>
 
-                      {/* DESCRIPTION */}
-                      <p className="mt-4 line-clamp-3 text-slate-600">
-                        {product.description ||
-                          "Premium export product available for international trade."}
-                      </p>
+                        {/* NAME */}
+                        <h2 className="line-clamp-2 text-2xl font-black leading-snug">
+                          {productName}
+                        </h2>
 
-                      {/* PRICE */}
-                      <div className="mt-6">
-                        <p className="text-sm text-slate-500">
-                          Export Price
+                        {/* DESCRIPTION */}
+                        <p className="mt-4 line-clamp-3 text-base-content/70">
+                          {product.description ||
+                            "Premium export product available for international trade."}
                         </p>
 
-                        <h3 className="mt-1 text-3xl font-black text-blue-600">
-                          {unitPrice.toFixed(2)} {currency}
-                        </h3>
-                      </div>
+                        {/* PRICE */}
+                        <div className="mt-6">
+                          <p className="text-sm text-slate-500">Export Price</p>
 
-                      {/* ACTIONS */}
-                      <div className="mt-auto flex gap-3 pt-8">
-                        <button
-                          onClick={() =>
-                            startEdit(product)
-                          }
-                          className="
+                          <h3 className="mt-1 text-3xl font-black text-blue-600">
+                            {unitPrice.toFixed(2)} {currency}
+                          </h3>
+                        </div>
+
+                        {/* ACTIONS */}
+                        <div className="mt-auto flex gap-3 pt-8">
+                          <button
+                            onClick={() => startEdit(product)}
+                            className="
                             flex flex-1 items-center justify-center gap-2
                             rounded-2xl border border-slate-300
                             px-5 py-3
                             font-semibold
-                            transition hover:bg-slate-100
+                            transition hover:bg-base-200
                           "
-                        >
-                          <FaEdit />
-                          Edit
-                        </button>
+                          >
+                            <FaEdit />
+                            Edit
+                          </button>
 
-                        <button
-                          onClick={() =>
-                            handleDelete(
-                              product._id
-                            )
-                          }
-                          className="
+                          <button
+                            onClick={() => handleDelete(product._id)}
+                            className="
                             flex items-center justify-center gap-2
                             rounded-2xl border border-red-200
                             px-5 py-3
                             font-semibold text-red-600
                             transition hover:bg-red-50
                           "
-                        >
-                          <FaTrash />
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </motion.div>
+                          >
+                            <FaTrash />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </motion.div>
               );
             })}
           </div>
         ) : (
           /* EMPTY STATE */
-          <div className="flex flex-col items-center justify-center rounded-[2rem] border border-slate-200 bg-white px-6 py-24 text-center">
-            <div className="rounded-3xl bg-slate-100 p-6">
-              <FaBoxOpen className="text-5xl text-slate-400" />
+          <div className="flex flex-col items-center justify-center rounded-4xl border border-base-300 bg-base-100 px-6 py-24 text-center">
+            <div className="rounded-3xl bg-base-200 p-6">
+              <FaBoxOpen className="text-5xl text-base-content/40" />
             </div>
 
-            <h2 className="mt-8 text-3xl font-black">
-              No Exports Yet
-            </h2>
+            <h2 className="mt-8 text-3xl font-black">No Exports Yet</h2>
 
-            <p className="mt-4 max-w-md text-slate-500">
-              Start growing your global trade
-              business by adding your first
+            <p className="mt-4 max-w-md text-base-content/60">
+              Start growing your global trade business by adding your first
               export product.
             </p>
 
@@ -526,10 +447,10 @@ export default function MyExportsPage() {
               to="/add-export"
               className="
                 mt-8 inline-flex items-center gap-2
-                rounded-2xl bg-slate-900
+                rounded-2xl bg-base-content
                 px-6 py-4
                 font-semibold text-white
-                transition hover:bg-slate-800
+                transition hover:opacity-90
               "
             >
               Add Your First Export

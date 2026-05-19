@@ -21,8 +21,7 @@ export default function ProductDetailsPage() {
 
   const [loading, setLoading] = useState(true);
 
-  const [importModalOpen, setImportModalOpen] =
-    useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   // =========================================
   // FETCH PRODUCT
@@ -88,7 +87,7 @@ export default function ProductDetailsPage() {
   // =========================================
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-base-100 text-base-content">
       <div className="container mx-auto px-4 py-12">
         {/* BACK */}
         <Link
@@ -102,11 +101,12 @@ export default function ProductDetailsPage() {
         {/* GRID */}
         <div className="grid gap-10 lg:grid-cols-2">
           {/* LEFT: IMAGE */}
-          <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-4xl border border-base-300 bg-base-100">
             <img
               src={imageSrc}
               alt={productName}
-              className="h-[500px] w-full object-cover"
+              loading="lazy"
+              className="h-125 w-full object-cover"
             />
           </div>
 
@@ -125,10 +125,7 @@ export default function ProductDetailsPage() {
                     <FaStar
                       key={i}
                       className={
-                        i <
-                        Math.floor(
-                          product?.rating || 0
-                        )
+                        i < Math.floor(product?.rating || 0)
                           ? ""
                           : "text-slate-300"
                       }
@@ -143,10 +140,8 @@ export default function ProductDetailsPage() {
             </div>
 
             {/* PRICE CARD */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6">
-              <p className="text-sm text-slate-500">
-                Price
-              </p>
+            <div className="rounded-3xl border border-base-300 bg-base-100 p-6">
+              <p className="text-sm text-base-content/60">Price</p>
 
               <p className="text-4xl font-black text-blue-600">
                 {unitPrice.toFixed(2)} {currency}
@@ -154,17 +149,13 @@ export default function ProductDetailsPage() {
             </div>
 
             {/* STOCK */}
-            <div className="rounded-3xl bg-slate-100 p-5">
-              <p className="text-sm text-slate-500">
-                Available Stock
-              </p>
+            <div className="rounded-3xl bg-base-200 p-5">
+              <p className="text-sm text-base-content/60">Available Stock</p>
 
-              <p className="text-2xl font-bold">
-                {quantity}
-              </p>
+              <p className="text-2xl font-bold">{quantity}</p>
 
               {quantity === 0 && (
-                <p className="mt-2 text-sm font-semibold text-red-500">
+                <p className="mt-2 text-sm font-semibold text-error">
                   Out of stock
                 </p>
               )}
@@ -172,7 +163,7 @@ export default function ProductDetailsPage() {
 
             {/* META */}
             <div className="flex flex-wrap gap-3">
-              <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+              <span className="rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
                 {category}
               </span>
             </div>
@@ -180,37 +171,27 @@ export default function ProductDetailsPage() {
             {/* DESCRIPTION */}
             {product.description && (
               <div>
-                <h3 className="mb-2 text-lg font-bold">
-                  Description
-                </h3>
+                <h3 className="mb-2 text-lg font-bold">Description</h3>
 
-                <p className="leading-relaxed text-slate-600">
+                <p className="leading-relaxed text-base-content/70">
                   {product.description}
                 </p>
               </div>
             )}
 
             {/* ACTION PANEL */}
-            <div className="sticky bottom-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="sticky bottom-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-xl">
               <button
-                onClick={() =>
-                  setImportModalOpen(true)
-                }
-                disabled={
-                  quantity === 0
-                }
-                className="w-full rounded-2xl bg-slate-900 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                onClick={() => setImportModalOpen(true)}
+                disabled={quantity === 0}
+                className="w-full rounded-2xl bg-base-content py-4 font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               >
-                {quantity > 0
-                  ? "Import This Product"
-                  : "Out of Stock"}
+                {quantity > 0 ? "Import This Product" : "Out of Stock"}
               </button>
 
               <button
-                onClick={() =>
-                  navigate("/products")
-                }
-                className="mt-3 w-full rounded-2xl border border-slate-200 py-3 font-semibold text-slate-700 hover:bg-slate-100"
+                onClick={() => navigate("/products")}
+                className="mt-3 w-full rounded-2xl border border-base-300 py-3 font-semibold text-base-content hover:bg-base-200"
               >
                 Browse More Products
               </button>
@@ -223,12 +204,8 @@ export default function ProductDetailsPage() {
       <ImportModal
         product={product}
         isOpen={importModalOpen}
-        onClose={() =>
-          setImportModalOpen(false)
-        }
-        onSuccess={() =>
-          window.location.reload()
-        }
+        onClose={() => setImportModalOpen(false)}
+        onSuccess={() => window.location.reload()}
       />
     </main>
   );

@@ -161,7 +161,7 @@ export default function MyExportsPage() {
   if (loadingExports) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-base-100">
-        <span className="loading loading-spinner loading-lg text-blue-600"></span>
+        <span className="loading loading-spinner loading-lg text-primary"></span>
       </main>
     );
   }
@@ -220,16 +220,7 @@ export default function MyExportsPage() {
                 Download CSV
               </button>
 
-              <Link
-                to="/add-export"
-                className="
-                  inline-flex items-center gap-2
-                  rounded-2xl bg-base-content
-                  px-6 py-4
-                  font-semibold text-white
-                  transition hover:opacity-90
-                "
-              >
+              <Link to="/add-export" className="btn btn-primary rounded-2xl px-6 py-4 font-semibold">
                 <FaPlus />
                 Add Export
               </Link>
@@ -399,7 +390,7 @@ export default function MyExportsPage() {
                       <>
                         {/* COUNTRY */}
                         <div className="mb-4 flex items-center justify-between">
-                          <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+                          <span className="rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
                             {category}
                           </span>
 
@@ -421,9 +412,9 @@ export default function MyExportsPage() {
 
                         {/* PRICE */}
                         <div className="mt-6">
-                          <p className="text-sm text-slate-500">Export Price</p>
+                          <p className="text-sm text-base-content/60">Export Price</p>
 
-                          <h3 className="mt-1 text-3xl font-black text-blue-600">
+                          <h3 className="mt-1 text-3xl font-black text-primary">
                             {unitPrice.toFixed(2)} {currency}
                           </h3>
                         </div>
@@ -432,13 +423,7 @@ export default function MyExportsPage() {
                         <div className="mt-auto flex gap-3 pt-8">
                           <button
                             onClick={() => startEdit(product)}
-                            className="
-                            flex flex-1 items-center justify-center gap-2
-                            rounded-2xl border border-slate-300
-                            px-5 py-3
-                            font-semibold
-                            transition hover:bg-base-200
-                          "
+                            className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-base-300 px-5 py-3 font-semibold transition hover:bg-base-200"
                           >
                             <FaEdit />
                             Edit
@@ -446,13 +431,7 @@ export default function MyExportsPage() {
 
                           <button
                             onClick={() => handleDelete(product._id)}
-                            className="
-                            flex items-center justify-center gap-2
-                            rounded-2xl border border-red-200
-                            px-5 py-3
-                            font-semibold text-red-600
-                            transition hover:bg-red-50
-                          "
+                            className="flex items-center justify-center gap-2 rounded-2xl border border-error/20 px-5 py-3 font-semibold text-error transition hover:bg-error/10"
                           >
                             <FaTrash />
                           </button>
@@ -478,16 +457,7 @@ export default function MyExportsPage() {
               export product.
             </p>
 
-            <Link
-              to="/add-export"
-              className="
-                mt-8 inline-flex items-center gap-2
-                rounded-2xl bg-base-content
-                px-6 py-4
-                font-semibold text-white
-                transition hover:opacity-90
-              "
-            >
+            <Link to="/add-export" className="btn btn-primary mt-8 inline-flex items-center gap-2 rounded-2xl px-6 py-4 font-semibold">
               Add Your First Export
               <FaArrowRight />
             </Link>

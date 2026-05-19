@@ -86,12 +86,7 @@ export default function ProductCard({ product }) {
         {/* CTA */}
         <Link
           to={`/product/${productId || ""}`}
-          className="
-            mt-2 w-full rounded-2xl
-            bg-base-content py-3 text-center
-            font-semibold text-white dark:text-black
-            hover:opacity-80 transition-opacity
-          "
+          className="btn btn-primary mt-2 w-full rounded-2xl py-3 font-semibold"
         >
           View Details
         </Link>

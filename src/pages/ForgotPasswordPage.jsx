@@ -74,12 +74,12 @@ export default function ForgotPasswordPage() {
 
         <section className="relative hidden overflow-hidden border-r border-base-300 bg-base-200 lg:flex">
           {/* Background Glow */}
-          <div className="absolute left-1/2 top-0 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-blue-100 blur-3xl opacity-50"></div>
+          <div className="absolute left-1/2 top-0 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl opacity-50"></div>
 
           <div className="relative flex w-full flex-col justify-between p-14 text-base-content">
             {/* Logo */}
             <Link to="/" className="inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-content">
                 <FaBoxOpen />
               </div>
 
@@ -126,7 +126,7 @@ export default function ForgotPasswordPage() {
               {/* FEATURES */}
               <div className="mt-12 space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="rounded-2xl bg-blue-100 p-3 text-blue-600">
+                  <div className="rounded-2xl bg-primary/10 p-3 text-primary">
                     <FaMailBulk />
                   </div>
 
@@ -140,7 +140,7 @@ export default function ForgotPasswordPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="rounded-2xl bg-green-100 p-3 text-green-600">
+                  <div className="rounded-2xl bg-success/10 p-3 text-success">
                     <FaBoxOpen />
                   </div>
 
@@ -169,14 +169,14 @@ export default function ForgotPasswordPage() {
           >
             {/* MOBILE LOGO */}
             <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-content">
                 <FaBoxOpen />
               </div>
 
               <div>
                 <h2 className="text-2xl font-black">ImportHub</h2>
 
-                <p className="text-sm text-slate-500">Global Trade Platform</p>
+                <p className="text-sm text-base-content/60">Global Trade Platform</p>
               </div>
             </Link>
 

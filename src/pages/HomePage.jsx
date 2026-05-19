@@ -260,20 +260,20 @@ export default function HomePage() {
 
               <h3 className="text-2xl font-black">Fast Logistics</h3>
 
-              <p className="mt-5 leading-relaxed text-slate-600">
+              <p className="mt-5 leading-relaxed text-base-content/70">
                 Reliable delivery and shipping solutions for international
                 businesses.
               </p>
             </div>
 
             <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
-              <div className="mb-8 inline-flex rounded-2xl bg-blue-100 p-5 text-blue-600">
+              <div className="mb-8 inline-flex rounded-2xl bg-primary/10 p-5 text-primary">
                 <FaLock className="text-3xl" />
               </div>
 
               <h3 className="text-2xl font-black">Secure Trading</h3>
 
-              <p className="mt-5 leading-relaxed text-slate-600">
+              <p className="mt-5 leading-relaxed text-base-content/70">
                 Safe payments and verified listings help you trade with
                 confidence.
               </p>
@@ -289,7 +289,7 @@ export default function HomePage() {
       <section className="container mx-auto px-4 py-24">
         <div className="relative overflow-hidden rounded-4xl bg-base-content px-8 py-20 text-center text-base-100 md:px-16">
           {/* Glow */}
-          <div className="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-600/30 blur-3xl"></div>
+          <div className="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl"></div>
 
           <div className="relative">
             <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 backdrop-blur">
@@ -307,7 +307,7 @@ export default function HomePage() {
 
             <Link
               to="/add-export"
-              className="mt-10 inline-flex rounded-xl bg-blue-600 px-8 py-4 font-semibold text-white transition hover:bg-blue-700"
+              className="mt-10 inline-flex rounded-xl bg-primary px-8 py-4 font-semibold text-primary-content transition hover:opacity-90"
             >
               Add Your First Product
             </Link>

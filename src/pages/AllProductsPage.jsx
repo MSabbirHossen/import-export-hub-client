@@ -161,13 +161,7 @@ export default function AllProductsPage() {
                 {searchTerm && (
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="
-                      mt-8 inline-flex items-center gap-2
-                      rounded-2xl bg-base-content
-                      px-6 py-4
-                      font-semibold text-white
-                      transition hover:opacity-90
-                    "
+                    className="btn btn-primary mt-8 inline-flex items-center gap-2 rounded-2xl px-6 py-4 font-semibold"
                   >
                     Clear Search
                     <FaArrowRight />

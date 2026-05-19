@@ -24,8 +24,8 @@ export default function MyProfilePage() {
   if (!user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-base-100">
-        <div className="text-center">
-          <p className="mb-4 text-lg text-slate-600">
+          <div className="text-center">
+          <p className="mb-4 text-lg text-base-content/70">
             Please log in to view your profile
           </p>
           <button

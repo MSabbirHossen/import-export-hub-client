@@ -118,7 +118,7 @@ export default function Header() {
               <div className="absolute inset-0 bg-primary blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-300 rounded-full" />
 
               <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-info shadow-lg shadow-primary/20">
-                <FiPackage className="text-white text-lg" />
+                <FiPackage className="text-primary-content text-lg" />
               </div>
             </div>
 
@@ -193,7 +193,7 @@ export default function Header() {
                 {/* Logout */}
                 <button
                   onClick={handleLogout}
-                  className="btn btn-error btn-sm rounded-xl text-white"
+                  className="btn btn-error btn-sm rounded-xl"
                 >
                   <FiLogOut />
                   Logout

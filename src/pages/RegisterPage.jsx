@@ -141,7 +141,7 @@ export default function RegisterPage() {
           <div className="relative flex w-full flex-col justify-between p-14 text-base-content">
             {/* LOGO */}
             <Link to="/" className="inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-content">
                 <FaBoxOpen />
               </div>
 
@@ -205,7 +205,7 @@ export default function RegisterPage() {
               {/* FEATURES */}
               <div className="mt-12 space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="rounded-2xl bg-blue-100 p-3 text-blue-600">
+                  <div className="rounded-2xl bg-primary/10 p-3 text-primary">
                     <FaGlobe />
                   </div>
 
@@ -248,14 +248,14 @@ export default function RegisterPage() {
           >
             {/* MOBILE LOGO */}
             <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-content">
                 <FaBoxOpen />
               </div>
 
               <div>
                 <h2 className="text-2xl font-black">ImportHub</h2>
 
-                <p className="text-sm text-slate-500">Global Trade Platform</p>
+                <p className="text-sm text-base-content/60">Global Trade Platform</p>
               </div>
             </Link>
 

@@ -69,8 +69,8 @@ export default function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <span className="loading loading-spinner loading-lg text-blue-600"></span>
+      <div className="flex min-h-screen items-center justify-center bg-base-100">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
       </div>
     );
   }
@@ -96,7 +96,7 @@ export default function ProductDetailsPage() {
         {/* BACK */}
         <Link
           to="/products"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-base-content/70 hover:text-primary"
         >
           <FaArrowLeft />
           Back to Products
@@ -147,7 +147,7 @@ export default function ProductDetailsPage() {
             <div className="rounded-3xl border border-base-300 bg-base-100 p-6">
               <p className="text-sm text-base-content/60">Price</p>
 
-              <p className="text-4xl font-black text-blue-600">
+              <p className="text-4xl font-black text-primary">
                 {unitPrice.toFixed(2)} {currency}
               </p>
             </div>

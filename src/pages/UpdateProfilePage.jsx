@@ -132,7 +132,7 @@ export default function UpdateProfilePage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-base-100">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
@@ -140,9 +140,9 @@ export default function UpdateProfilePage() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-base-100">
         <div className="text-center">
-          <p className="mb-4 text-lg text-slate-600">
+          <p className="mb-4 text-lg text-base-content/70">
             Please log in to update your profile
           </p>
           <button
@@ -201,13 +201,13 @@ export default function UpdateProfilePage() {
                       <img
                         src={imagePreview}
                         alt="Profile Preview"
-                        className="w-40 h-40 rounded-2xl object-cover border-4 border-blue-200 shadow-lg"
+                        className="h-40 w-40 rounded-2xl border-4 border-primary/20 object-cover shadow-lg"
                         onError={() => {
                           showError("Invalid image URL - preview not loaded");
                           setImagePreview("");
                         }}
                       />
-                      <div className="absolute bottom-2 right-2 bg-blue-600 text-white p-2 rounded-full">
+                      <div className="absolute bottom-2 right-2 rounded-full bg-primary p-2 text-primary-content">
                         <FaImage />
                       </div>
                     </div>
@@ -220,7 +220,7 @@ export default function UpdateProfilePage() {
                     htmlFor="profile-name"
                     className="mb-3 flex items-center gap-2 text-sm font-semibold text-base-content/70"
                   >
-                    <FaUser className="text-blue-600" />
+                    <FaUser className="text-primary" />
                     Full Name
                   </label>
 
@@ -241,7 +241,7 @@ export default function UpdateProfilePage() {
                     htmlFor="profile-photo-url"
                     className="mb-3 flex items-center gap-2 text-sm font-semibold text-base-content/70"
                   >
-                    <FaImage className="text-blue-600" />
+                    <FaImage className="text-primary" />
                     Photo URL
                   </label>
 

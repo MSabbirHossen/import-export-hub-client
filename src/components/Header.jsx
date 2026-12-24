@@ -1,350 +1,160 @@
-// Header component with Clean Urban / Cyber Blue theme styling
-
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import {
-  FiLogOut,
-  FiLogIn,
-  FiMenu,
-  FiX,
-  FiPackage,
-  FiUser,
-} from "react-icons/fi";
-import { MdDarkMode, MdLightMode } from "react-icons/md";
-
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { LuBell, LuMenu, LuMoon, LuSun, LuX } from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-import { isImporter, isExporter, getRoleLabel } from "../utils/roleUtils";
-import { showSuccess } from "../utils/helpers";
+import { notificationAPI } from "../utils/api";
+import { showError } from "../utils/helpers";
+import { isExporter, isImporter } from "../utils/roles";
+import Logo from "./Logo";
+
+const linkClass = ({ isActive }) =>
+  `flex min-h-11 items-center border-b-3 font-semibold ${
+    isActive ? "border-brand" : "border-transparent hover:border-line"
+  }`;
 
 export default function Header() {
-  const { user, logout } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
-
+  const { user, loading, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
+  const menuButton = useRef(null);
+  const [openAt, setOpenAt] = useState(null);
+  const [unread, setUnread] = useState(0);
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // The menu belongs to the page it was opened on, so navigating closes it.
+  const open = openAt === location.key;
+  const uid = user?.uid;
 
-  // ======================================================
-  // LOGOUT
-  // ======================================================
+  useEffect(() => {
+    if (!uid) return undefined;
+    let current = true;
+    const load = () =>
+      notificationAPI.unreadCount().then(
+        ({ data }) => current && setUnread(data.unreadCount),
+        () => {}, // a missing badge is not worth interrupting anyone for
+      );
+    load();
+    window.addEventListener("focus", load);
+    window.addEventListener("notifications-changed", load);
+    return () => {
+      current = false;
+      window.removeEventListener("focus", load);
+      window.removeEventListener("notifications-changed", load);
+    };
+  }, [uid, location.pathname]);
 
-  const handleLogout = async () => {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      setOpenAt(null);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const signOut = async () => {
     try {
       await logout();
-
-      showSuccess("Logged out successfully");
-
       navigate("/");
-    } catch (error) {
-      console.error("Logout error:", error);
+    } catch {
+      showError("Couldn't sign out. Try again.");
     }
   };
 
-  // ======================================================
-  // NAVIGATION LINKS
-  // ======================================================
+  const links = [
+    ["/products", "Products"],
+    ...(isImporter(user) ? [["/my-imports", "My imports"]] : []),
+    ...(isExporter(user) ? [["/my-exports", "My exports"], ["/orders", "Orders"]] : []),
+  ];
 
-  const isExp = isExporter(user);
-  const isImp = isImporter(user);
-
-  const navLinks = (
+  const account = user ? (
     <>
-      <Link
-        to="/products"
-        className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-      >
-        All Products
+      <NavLink to="/my-profile" className={linkClass}>
+        Profile
+      </NavLink>
+      <button type="button" className="btn btn-quiet" onClick={signOut}>
+        Sign out
+      </button>
+    </>
+  ) : (
+    <>
+      <Link to="/login" className="btn btn-quiet">
+        Sign in
       </Link>
-
-      {user && (
-        <>
-          {isExp && (
-            <>
-              <Link
-                to="/my-exports"
-                className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-              >
-                My Exports
-              </Link>
-
-              <Link
-                to="/add-export"
-                className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-              >
-                Add Export
-              </Link>
-            </>
-          )}
-
-          {isImp && (
-            <Link
-              to="/my-imports"
-              className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-            >
-              My Imports
-            </Link>
-          )}
-
-          <Link
-            to="/my-profile"
-            className="relative px-3 py-2 text-sm font-medium text-base-content/80 hover:text-primary transition-colors duration-300"
-          >
-            Profile
-          </Link>
-        </>
-      )}
+      <Link to="/register" className="btn btn-primary">
+        Create account
+      </Link>
     </>
   );
 
   return (
-    <header className="sticky top-0 z-50">
-      {/* Blur Background */}
-      <div className="absolute inset-0 bg-base-100/80 backdrop-blur-xl border-b border-primary/10" />
+    <header className="sticky top-0 z-40 border-b border-line bg-page">
+      <div className="wrap flex min-h-16 items-center gap-2 lg:gap-8">
+        <Logo />
+        <nav aria-label="Main" className="hidden gap-6 lg:flex">
+          {links.map(([to, label]) => (
+            <NavLink key={to} to={to} className={linkClass}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
 
-      <nav className="relative navbar container mx-auto px-4 py-3">
-        {/* ======================================================
-            LEFT SIDE
-        ====================================================== */}
-
-        <div className="flex-1">
-          <Link to="/" className="group flex items-center gap-3">
-            {/* Logo */}
-            <div className="relative">
-              <div className="absolute inset-0 bg-primary blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-300 rounded-full" />
-
-              <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-info shadow-lg shadow-primary/20">
-                <FiPackage className="text-primary-content text-lg" />
-              </div>
-            </div>
-
-            {/* Brand */}
-            <div>
-              <h1 className="text-xl font-black tracking-tight">
-                <span className="text-base-content">Import</span>
-                <span className="text-primary">Hub</span>
-              </h1>
-
-              <p className="text-[11px] uppercase tracking-[0.25em] text-base-content/50">
-                Global Trade Platform
-              </p>
-            </div>
-          </Link>
-        </div>
-
-        {/* ======================================================
-            DESKTOP NAVIGATION
-        ====================================================== */}
-
-        <div className="hidden lg:flex items-center gap-1 bg-base-200/50 border border-base-300 rounded-2xl px-3 py-1">
-          {navLinks}
-        </div>
-
-        {/* ======================================================
-            RIGHT SIDE
-        ====================================================== */}
-
-        <div className="flex items-center gap-2 ml-4">
-          {/* Theme Toggle */}
+        <div className="ml-auto flex items-center lg:gap-4">
+          {user && (
+            <Link
+              to="/notifications"
+              className="btn btn-icon relative hover:bg-sunken"
+              aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+            >
+              <LuBell size={20} />
+              {unread > 0 && (
+                <span className="absolute top-1 right-0.5 min-w-5 rounded-full bg-signal px-1 text-xs leading-5 font-bold text-on-signal">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
+            </Link>
+          )}
           <button
+            type="button"
+            className="btn btn-icon hover:bg-sunken"
+            aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
             onClick={toggleTheme}
-            className="btn btn-ghost btn-circle border border-base-300 hover:border-primary hover:bg-primary/10 transition-all duration-300"
-            title="Toggle Theme"
           >
-            {resolvedTheme === "dark" ? (
-              <MdLightMode size={20} className="text-yellow-300" />
-            ) : (
-              <MdDarkMode size={20} className="text-primary" />
-            )}
+            {theme === "dark" ? <LuSun size={20} /> : <LuMoon size={20} />}
           </button>
-
-          {/* ======================================================
-              USER SECTION
-          ====================================================== */}
-
-          <div className="hidden md:flex items-center gap-3">
-            {user ? (
-              <>
-                {/* User Card */}
-                <div className="flex items-center gap-3 bg-base-200/60 border border-base-300 rounded-2xl px-3 py-2">
-                  <div className="relative">
-                    <div className="absolute inset-0 rounded-full bg-primary blur-md opacity-30" />
-
-                    <img
-                      src={user.photoURL || "https://i.ibb.co/2kR5zqM/user.png"}
-                      alt={user.displayName || "User"}
-                      className="relative w-10 h-10 rounded-full object-cover border-2 border-primary/30"
-                    />
-                  </div>
-
-                  <div className="leading-tight">
-                    <p className="text-xs text-base-content/50">Welcome back</p>
-
-                    <h4 className="text-sm font-semibold">
-                      {user.displayName || "Importer"}
-                    </h4>
-                  </div>
-                </div>
-
-                {/* Logout */}
-                <button
-                  onClick={handleLogout}
-                  className="btn btn-error btn-sm rounded-xl"
-                >
-                  <FiLogOut />
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="btn btn-ghost btn-sm rounded-xl">
-                  <FiLogIn />
-                  Login
-                </Link>
-
-                <Link
-                  to="/register"
-                  className="btn btn-primary btn-sm rounded-xl shadow-lg shadow-primary/20"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
+          <div className={`hidden items-center gap-4 lg:flex ${loading ? "invisible" : ""}`}>
+            {account}
           </div>
-
-          {/* ======================================================
-              MOBILE MENU BUTTON
-          ====================================================== */}
-
           <button
-            className="lg:hidden btn btn-ghost btn-circle"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            ref={menuButton}
+            type="button"
+            className="btn btn-icon hover:bg-sunken lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpenAt(open ? null : location.key)}
           >
-            {mobileMenuOpen ? <FiX size={22} /> : <FiMenu size={22} />}
+            {open ? <LuX size={22} /> : <LuMenu size={22} />}
           </button>
         </div>
-      </nav>
+      </div>
 
-      {/* ======================================================
-          MOBILE MENU
-      ====================================================== */}
-
-      {mobileMenuOpen && (
-        <div className="lg:hidden relative border-t border-primary/10 bg-base-100/95 backdrop-blur-xl">
-          <div className="container mx-auto px-4 py-5 space-y-3">
-            {/* User Info */}
-            {user && (
-              <div className="flex items-center gap-3 bg-base-200 rounded-2xl p-4 mb-4">
-                <img
-                  src={user.photoURL || "https://i.ibb.co/2kR5zqM/user.png"}
-                  alt="User"
-                  className="w-12 h-12 rounded-full object-cover border border-primary/30"
-                />
-
-                <div>
-                  <p className="text-xs text-base-content/50">Signed in as</p>
-
-                  <h4 className="font-semibold">{user.displayName}</h4>
-                  {user?.role && (
-                    <div className="mt-1">
-                      <span className="inline-flex items-center rounded-full bg-base-200 px-3 py-1 text-xs font-semibold text-base-content">
-                        {getRoleLabel(user.role)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Navigation */}
-            <div className="flex flex-col gap-2">
-              <Link
-                to="/products"
-                onClick={() => setMobileMenuOpen(false)}
-                className="btn btn-ghost justify-start rounded-xl"
-              >
-                All Products
-              </Link>
-
-              {user && (
-                <>
-                  {isExporter(user) && (
-                    <>
-                      <Link
-                        to="/my-exports"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="btn btn-ghost justify-start rounded-xl"
-                      >
-                        My Exports
-                      </Link>
-
-                      <Link
-                        to="/add-export"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="btn btn-ghost justify-start rounded-xl"
-                      >
-                        Add Export
-                      </Link>
-                    </>
-                  )}
-
-                  {isImporter(user) && (
-                    <Link
-                      to="/my-imports"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="btn btn-ghost justify-start rounded-xl"
-                    >
-                      My Imports
-                    </Link>
-                  )}
-
-                  <Link
-                    to="/my-profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-ghost justify-start rounded-xl"
-                  >
-                    <FiUser />
-                    My Profile
-                  </Link>
-                </>
-              )}
-            </div>
-
-            {/* Auth Buttons */}
-            <div className="pt-4 border-t border-base-300 flex flex-col gap-3">
-              {user ? (
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="btn btn-error rounded-xl"
-                >
-                  <FiLogOut />
-                  Logout
-                </button>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-outline rounded-xl"
-                  >
-                    Login
-                  </Link>
-
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-primary rounded-xl"
-                  >
-                    Create Account
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+      {open && (
+        <nav
+          id="mobile-menu"
+          aria-label="Main"
+          className="wrap max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line pt-2 pb-6 lg:hidden"
+        >
+          {links.map(([to, label]) => (
+            <NavLink key={to} to={to} className={linkClass}>
+              {label}
+            </NavLink>
+          ))}
+          <div className="mt-3 grid gap-3">{account}</div>
+        </nav>
       )}
     </header>
   );

@@ -1,96 +1,34 @@
-import React from "react";
-
 import { Link } from "react-router";
-
-import { FaStar } from "react-icons/fa";
-
-import { DEFAULT_PRODUCT_IMAGE } from "../utils/constants";
+import { formatMoney, formatQuantity, tidyCase } from "../utils/helpers";
+import ProductImage from "./ProductImage";
 
 export default function ProductCard({ product }) {
-  const productName =
-    product?.productName || product?.name || "Unnamed Product";
-  const unitPrice = Number(product?.unitPrice ?? product?.price ?? 0);
-  const currency = product?.currency || "USD";
-  const quantity = product?.quantity ?? product?.availableQuantity ?? 0;
-  const category = product?.category || "Uncategorized";
-  const imageSrc =
-    product?.images?.[0] || product?.image || DEFAULT_PRODUCT_IMAGE;
-  const productId = product?._id || product?.id;
+  const soldOut = product.availableQuantity === 0;
 
   return (
-    <div
-      className="
-        group overflow-hidden rounded-4xl
-        border border-base-300 bg-base-100 text-base-content
-        transition-all duration-300
-        hover:-translate-y-2 hover:shadow-2xl
-      "
-    >
-      {/* IMAGE */}
-      <div className="relative h-56 overflow-hidden bg-base-200">
-        <img
-          src={imageSrc}
-          alt={productName}
-          loading="lazy"
-          className="
-            h-full w-full object-cover
-            transition-transform duration-500
-            group-hover:scale-110
-          "
-        />
-
-        {/* STOCK BADGE */}
-        <span className="absolute left-4 top-4 rounded-full bg-base-100/90 px-3 py-1 text-xs font-semibold text-base-content backdrop-blur">
-          Stock: {quantity}
-        </span>
-      </div>
-
-      {/* CONTENT */}
-      <div className="flex flex-col gap-4 p-5">
-        {/* TITLE */}
-        <h2 className="line-clamp-2 text-lg font-black leading-snug">
-          {productName}
+    <article className="group relative">
+      <ProductImage product={product} alt="" className="aspect-[4/3] w-full" />
+      <div className="mt-3 flex items-start justify-between gap-4">
+        <h2 className="text-base leading-snug font-semibold" style={{ fontStretch: "100%" }}>
+          <Link
+            to={`/product/${product._id}`}
+            className="underline-offset-4 group-hover:underline after:absolute after:inset-0"
+          >
+            {product.name}
+          </Link>
         </h2>
-
-        {/* META */}
-        <div className="flex items-center justify-between">
-          {/* COUNTRY */}
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            {category}
-          </span>
-
-          {/* RATING */}
-          <div className="flex items-center gap-1 text-sm font-semibold text-base-content/80">
-            <FaStar className="text-yellow-400" />
-            {product?.rating || 0}
-          </div>
-        </div>
-
-        {/* PRICE SECTION */}
-        <div className="flex items-end justify-between rounded-2xl bg-base-200 p-3">
-          <div>
-            <p className="text-xs text-base-content/60">Price</p>
-
-            <p className="text-xl font-black text-primary">
-              {unitPrice.toFixed(2)} {currency}
-            </p>
-          </div>
-
-          {/* SMALL INFO */}
-          <div className="text-right text-xs text-base-content/60">
-            <p>Global Trade</p>
-            <p>Available Now</p>
-          </div>
-        </div>
-
-        {/* CTA */}
-        <Link
-          to={`/product/${productId || ""}`}
-          className="btn btn-primary mt-2 w-full rounded-2xl py-3 font-semibold"
-        >
-          View Details
-        </Link>
+        <p className="shrink-0 font-bold">
+          {formatMoney(product.price, product.currency)}
+        </p>
       </div>
-    </div>
+      <p className="mt-1 text-sm text-muted">
+        {tidyCase(product.category)} from {product.originCountry}
+      </p>
+      <p className={`mt-0.5 text-sm ${soldOut ? "font-semibold text-danger" : "text-muted"}`}>
+        {soldOut
+          ? "Sold out"
+          : `${formatQuantity(product.availableQuantity, product.unit)} in stock`}
+      </p>
+    </article>
   );
 }

@@ -1,38 +1,296 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@import "@fontsource-variable/archivo/wdth.css";
 
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
+/* Palette: container paint. Green is the brand and the only action colour;
+   yellow marks attention; red is for cancelling and errors. */
+:root {
+  --page: #f2f5f6;
+  --surface: #ffffff;
+  --sunken: #e3eaec;
+  --line: #c6d1d6;
+  --field-line: #78909b;
+  --ink: #12242e;
+  --muted: #4a5f6a;
+  --brand: #00594f;
+  --brand-strong: #00443c;
+  --on-brand: #ffffff;
+  --signal: #f2b705;
+  --on-signal: #12242e;
+  --danger: #a32a1f;
+  --ground: #12242e;
+  color-scheme: light;
 }
 
-html[data-theme="dark"] .btn {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 10px 20px rgba(0, 0, 0, 0.18);
+[data-theme="dark"] {
+  --page: #0f1c23;
+  --surface: #172830;
+  --sunken: #1f343e;
+  --line: #2f4651;
+  --field-line: #6b8592;
+  --ink: #e6eef1;
+  --muted: #a3b7c0;
+  --brand: #5cc9b4;
+  --brand-strong: #7fdac8;
+  --on-brand: #06231e;
+  --signal: #f2b705;
+  --on-signal: #12242e;
+  --danger: #ff9486;
+  --ground: #060d11;
+  color-scheme: dark;
 }
 
-html[data-theme="dark"] .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-danger: var(--danger);
+  --color-ground: var(--ground);
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
 }
 
-html[data-theme="dark"] .btn:focus-visible,
-.btn:focus-visible {
-  outline: 2px solid hsl(var(--p));
-  outline-offset: 2px;
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.12;
+    text-wrap: balance;
+    font-stretch: 112%;
+    font-weight: 680;
+    letter-spacing: -0.012em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  summary,
+  select,
+  label {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
-html[data-theme="dark"] .auth-input,
-html[data-theme="dark"] .auth-select,
-html[data-theme="dark"] .auth-textarea {
-  background-color: hsl(var(--b1));
-  color: hsl(var(--bc));
-  border-color: hsl(var(--b3));
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+  }
+
+  .page {
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem);
+  }
+
+  .title {
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1.5px solid transparent;
+    border-radius: 4px;
+    font-weight: 620;
+    text-align: center;
+    transition: background-color 120ms;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-strong);
+  }
+  .btn-quiet {
+    border-color: var(--field-line);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--sunken);
+  }
+  .btn-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+  }
+  .btn-icon {
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid var(--field-line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1rem; /* below 16px iOS zooms the page on focus */
+  }
+  .input::placeholder {
+    color: var(--muted);
+  }
+  .input:focus {
+    outline: 3px solid var(--brand);
+    outline-offset: -1px;
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .link {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .skeleton {
+    background: var(--sunken);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  /* The container: painted steel with vertical corrugation and corner castings. */
+  .container-box {
+    --paint: #3d4f5c;
+    --mark: #ffffff;
+    position: relative;
+    background-color: var(--paint);
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.16) 0 2px,
+      transparent 2px 9px,
+      rgb(255 255 255 / 0.09) 9px 11px,
+      transparent 11px 18px
+    );
+    color: var(--mark);
+    border-block: 5px solid color-mix(in srgb, var(--paint) 76%, black);
+  }
+  .container-box::before,
+  .container-box::after {
+    content: "";
+    position: absolute;
+    inset-block: -5px;
+    width: 9px;
+    background: linear-gradient(
+      #0b161c 0 9px,
+      color-mix(in srgb, var(--paint) 76%, black) 9px calc(100% - 9px),
+      #0b161c calc(100% - 9px)
+    );
+  }
+  .container-box::before {
+    left: 0;
+  }
+  .container-box::after {
+    right: 0;
+  }
+  .paint-green {
+    --paint: #0b5f54;
+  }
+  .paint-blue {
+    --paint: #1d4f8f;
+  }
+  .paint-oxide {
+    --paint: #8c3426;
+  }
+  .paint-yellow {
+    --paint: #f2b705;
+    --mark: #12242e;
+  }
+  .paint-slate {
+    --paint: #435662;
+  }
+  .paint-plum {
+    --paint: #74284f;
+  }
+
+  /* Container markings are narrow so long names fit the steel. */
+  .marking {
+    font-stretch: 82%;
+    letter-spacing: 0;
+  }
+
+  .lower {
+    animation: lower 620ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
 }
 
-html[data-theme="dark"] .auth-input::placeholder,
-html[data-theme="dark"] .auth-textarea::placeholder {
-  color: hsl(var(--bc) / 0.45);
+@keyframes lower {
+  from {
+    transform: translateY(-2.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(6 13 17 / 0.6);
+}
+
+:root {
+  --toastify-font-family: var(--font-sans);
+  --toastify-color-light: var(--surface);
+  --toastify-text-color-light: var(--ink);
+  --toastify-color-dark: var(--sunken);
+  --toastify-text-color-dark: var(--ink);
+  --toastify-color-success: var(--brand);
+  --toastify-color-error: var(--danger);
 }

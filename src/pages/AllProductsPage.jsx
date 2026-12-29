@@ -1,177 +1,203 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-
-import { FiSearch } from "react-icons/fi";
-import { FaArrowRight } from "react-icons/fa";
-
-import { useProducts } from "../hooks/useProducts";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+import { EmptyState, ErrorNote } from "../components/Feedback";
+import Field from "../components/Field";
+import Pagination from "../components/Pagination";
 import ProductCard from "../components/ProductCard";
+import { useFetch } from "../hooks/useFetch";
+import { usePageParam } from "../hooks/usePageParam";
+import { productAPI } from "../utils/api";
+import { formatNumber, tidyCase } from "../utils/helpers";
 
-import { searchByName } from "../utils/helpers";
+const SORTS = [
+  ["createdAt:desc", "Newest"],
+  ["price:asc", "Lowest price"],
+  ["price:desc", "Highest price"],
+  ["name:asc", "Name"],
+];
+const FILTERS = ["search", "category", "country", "availability"];
 
 export default function AllProductsPage() {
-  const { products, loading, fetchProducts } = useProducts();
+  const [params, setParams] = useSearchParams();
+  const [page, setPage] = usePageParam();
+  const { data: options } = useFetch(productAPI.filters);
 
-  const [filteredProducts, setFilteredProducts] = useState([]);
+  const get = (key) => params.get(key) || "";
+  const urlSearch = get("search");
+  const sortBy = get("sortBy") || SORTS[0][0];
+  const query = params.toString();
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const load = useCallback(() => {
+    const request = Object.fromEntries(new URLSearchParams(query));
+    return productAPI.list({ ...request, limit: 12 });
+  }, [query]);
+  const { data: products, pagination, loading, error, reload } = useFetch(load);
 
-  // ======================================================
-  // FETCH PRODUCTS
-  // ======================================================
+  const setParam = useCallback(
+    (key, value) =>
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          if (value) next.set(key, value);
+          else next.delete(key);
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams],
+  );
 
+  // Search as you type, but only after a pause.
+  const [draft, setDraft] = useState(urlSearch);
+  const [lastUrlSearch, setLastUrlSearch] = useState(urlSearch);
+  if (urlSearch !== lastUrlSearch) {
+    setLastUrlSearch(urlSearch);
+    if (urlSearch !== draft.trim()) setDraft(urlSearch);
+  }
   useEffect(() => {
-    document.title = "Products | ImportHub";
+    const text = draft.trim();
+    if (text === urlSearch) return undefined;
+    const timer = setTimeout(() => setParam("search", text), 350);
+    return () => clearTimeout(timer);
+  }, [draft, urlSearch, setParam]);
 
-    fetchProducts(1, 100);
-  }, []);
+  const filtered = FILTERS.some((key) => params.has(key));
+  const clear = () => {
+    setDraft("");
+    setParams({});
+  };
 
-  // ======================================================
-  // FILTER PRODUCTS
-  // ======================================================
+  // Show a category from the address even if it isn't in the list yet.
+  const withSelected = (list = [], selected) =>
+    !selected || list.some(({ value }) => value.toLowerCase() === selected.toLowerCase())
+      ? list
+      : [{ value: selected }, ...list];
+  const pick = (list, selected) =>
+    list.find(({ value }) => value.toLowerCase() === selected.toLowerCase())?.value || "";
 
-  useEffect(() => {
-    if (!searchTerm.trim()) {
-      setFilteredProducts(products);
-    } else {
-      const filtered = searchByName(products, searchTerm);
-
-      setFilteredProducts(filtered);
-    }
-  }, [products, searchTerm]);
+  const categories = withSelected(options?.categories, get("category"));
+  const countries = withSelected(options?.countries, get("country"));
 
   return (
-    <main className="min-h-screen bg-base-100 text-base-content">
-      {/* ================================================= */}
-      {/* HERO */}
-      {/* ================================================= */}
+    <main className="wrap page">
+      <title>Products | ImportHub</title>
+      <h1 className="title">Products</h1>
 
-      <section className="border-b border-base-300 bg-base-100">
-        <div className="container mx-auto px-4 py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-3xl"
-          >
-            <p className="mb-4 inline-flex rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-              Global Product Marketplace
-            </p>
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <Field label="Search" className="col-span-2 lg:col-span-1">
+          {(props) => (
+            <input
+              {...props}
+              type="search"
+              className="input"
+              placeholder="Name, description or country"
+              maxLength={100}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Category">
+          {(props) => (
+            <select
+              {...props}
+              className="input"
+              value={pick(categories, get("category"))}
+              onChange={(event) => setParam("category", event.target.value)}
+            >
+              <option value="">All</option>
+              {categories.map(({ value }) => (
+                <option key={value} value={value}>{tidyCase(value)}</option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="Ships from">
+          {(props) => (
+            <select
+              {...props}
+              className="input"
+              value={pick(countries, get("country"))}
+              onChange={(event) => setParam("country", event.target.value)}
+            >
+              <option value="">Anywhere</option>
+              {countries.map(({ value }) => <option key={value}>{value}</option>)}
+            </select>
+          )}
+        </Field>
+        <Field label="Sort by" className="col-span-2 sm:col-span-1">
+          {(props) => (
+            <select
+              {...props}
+              className="input"
+              value={sortBy}
+              onChange={(event) => setParam("sortBy", event.target.value)}
+            >
+              {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          )}
+        </Field>
+      </div>
 
-            <h1 className="text-5xl font-black leading-tight">
-              Discover Products
-              <span className="block text-primary">From Around The World</span>
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-base-content/70">
-              Explore trusted import and export products from verified suppliers
-              and global businesses.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ================================================= */}
-      {/* SEARCH */}
-      {/* ================================================= */}
-
-      <section className="sticky top-0 z-20 border-b border-base-300 bg-base-100/80 backdrop-blur-xl">
-        <div className="container mx-auto px-4 py-5">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            {/* SEARCH BOX */}
-            <div className="relative w-full max-w-xl">
-              <label htmlFor="product-search" className="sr-only">
-                Search products
-              </label>
-
-              <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-xl text-base-content/40" />
-
-              <input
-                id="product-search"
-                type="text"
-                placeholder="Search products by name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="auth-input w-full rounded-2xl border border-base-300 bg-base-100 py-4 pl-14 pr-5 outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10"
-              />
-            </div>
-
-            {/* RESULTS */}
-            <div className="flex items-center gap-3 text-sm text-base-content/60">
-              <span className="font-semibold text-base-content">
-                {filteredProducts.length}
-              </span>
-              product
-              {filteredProducts.length !== 1 && "s"} found
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================= */}
-      {/* PRODUCTS */}
-      {/* ================================================= */}
-
-      <section className="container mx-auto px-4 py-16">
-        {/* LOADING */}
-        {loading ? (
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {[...Array(6)].map((_, index) => (
-              <div
-                key={index}
-                className="overflow-hidden rounded-3xl border border-base-300 bg-base-100"
-              >
-                <div className="h-64 animate-pulse bg-base-200"></div>
-
-                <div className="space-y-4 p-6">
-                  <div className="h-6 w-3/4 animate-pulse rounded bg-base-200"></div>
-
-                  <div className="h-4 w-full animate-pulse rounded bg-base-200"></div>
-
-                  <div className="h-4 w-2/3 animate-pulse rounded bg-base-200"></div>
-
-                  <div className="h-12 animate-pulse rounded-2xl bg-base-200"></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <>
-            {/* PRODUCTS GRID */}
-            {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
-            ) : (
-              /* EMPTY STATE */
-              <div className="flex flex-col items-center justify-center rounded-4xl border border-base-300 bg-base-100 px-6 py-24 text-center">
-                <div className="rounded-3xl bg-base-200 p-6">
-                  <FiSearch className="text-5xl text-base-content/40" />
-                </div>
-
-                <h2 className="mt-8 text-3xl font-black">No Products Found</h2>
-
-                <p className="mt-4 max-w-md text-base-content/60">
-                  {searchTerm
-                    ? "We couldn't find products matching your search."
-                    : "Products will appear here once suppliers add them."}
-                </p>
-
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="btn btn-primary mt-8 inline-flex items-center gap-2 rounded-2xl px-6 py-4 font-semibold"
-                  >
-                    Clear Search
-                    <FaArrowRight />
-                  </button>
-                )}
-              </div>
-            )}
-          </>
+      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2 border-b border-line pb-4">
+        <label className="flex min-h-11 items-center gap-2.5">
+          <input
+            type="checkbox"
+            className="size-4 accent-brand"
+            checked={get("availability") === "inStock"}
+            onChange={(event) =>
+              setParam("availability", event.target.checked ? "inStock" : "")
+            }
+          />
+          In stock only
+        </label>
+        {filtered && (
+          <button type="button" className="link min-h-11" onClick={clear}>
+            Clear filters
+          </button>
         )}
-      </section>
+        <p className="ml-auto text-muted" aria-live="polite">
+          {pagination &&
+            `${formatNumber(pagination.totalCount)} ${pagination.totalCount === 1 ? "product" : "products"}`}
+        </p>
+      </div>
+
+      <div className="mt-8" aria-busy={loading}>
+        {error ? (
+          <ErrorNote error={error} onRetry={reload} />
+        ) : products?.length === 0 && !loading ? (
+          <EmptyState
+            title={filtered ? "No products match" : "Nothing is listed yet"}
+            action={
+              filtered && (
+                <button type="button" className="btn btn-quiet" onClick={clear}>
+                  Clear filters
+                </button>
+              )
+            }
+          >
+            {filtered
+              ? "Try a shorter search, or remove a filter."
+              : "Products appear here as soon as an exporter lists one."}
+          </EmptyState>
+        ) : (
+          <div
+            className={`grid gap-x-6 gap-y-10 min-[30rem]:grid-cols-2 lg:grid-cols-4 ${loading && products ? "opacity-60" : ""}`}
+          >
+            {products
+              ? products.map((product) => <ProductCard key={product._id} product={product} />)
+              : Array.from({ length: 8 }, (_, i) => (
+                  <div key={i}>
+                    <div className="skeleton aspect-[4/3]" />
+                    <div className="skeleton mt-3 h-5 w-3/4" />
+                    <div className="skeleton mt-2 h-4 w-1/2" />
+                  </div>
+                ))}
+          </div>
+        )}
+      </div>
+      <Pagination pagination={pagination && { ...pagination, page }} onChange={setPage} />
     </main>
   );
 }

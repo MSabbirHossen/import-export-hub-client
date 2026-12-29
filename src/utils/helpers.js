@@ -1,110 +1,78 @@
-// Utility functions for the application
-// Toast notifications for user feedback (replaces default alerts)
 import { toast } from "react-toastify";
 
-export const showSuccess = (message) => {
-  toast.success(message, {
-    position: "top-right",
-    autoClose: 3000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: true,
-    draggable: true,
-  });
-};
+export const showSuccess = (message) => toast.success(message);
+export const showError = (message) => toast.error(message);
 
-export const showError = (message) => {
-  toast.error(message, {
-    position: "top-right",
-    autoClose: 3000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: true,
-    draggable: true,
-  });
-};
-
-export const showInfo = (message) => {
-  toast.info(message, {
-    position: "top-right",
-    autoClose: 3000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: true,
-    draggable: true,
-  });
-};
-
-export const showWarning = (message) => {
-  toast.warning(message, {
-    position: "top-right",
-    autoClose: 3000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: true,
-    draggable: true,
-  });
-};
-
-export const downloadBlobFile = (blob, filename) => {
-  const objectUrl = window.URL.createObjectURL(blob);
+export const downloadBlob = (blob, filename) => {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
-  link.href = objectUrl;
+  link.href = url;
   link.download = filename;
-  document.body.appendChild(link);
   link.click();
-  link.remove();
-  window.URL.revokeObjectURL(objectUrl);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-// Validation utilities
-export const validateEmail = (email) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+export const formatMoney = (amount, currency = "USD") => {
+  const value = Number(amount) || 0;
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).format(value);
+  } catch {
+    return `${value.toFixed(2)} ${currency}`; // not a currency code Intl knows
+  }
 };
 
-export const validatePassword = (password) => {
-  const hasMinLength = password.length >= 6;
-  const hasUpperCase = /[A-Z]/.test(password);
-  const hasLowerCase = /[a-z]/.test(password);
+export const formatNumber = (value) =>
+  new Intl.NumberFormat("en").format(Number(value) || 0);
 
-  return {
-    isValid: hasMinLength && hasUpperCase && hasLowerCase,
-    errors: {
-      minLength: !hasMinLength
-        ? "Password must be at least 6 characters"
-        : null,
-      uppercase: !hasUpperCase
-        ? "Password must contain at least one uppercase letter"
-        : null,
-      lowercase: !hasLowerCase
-        ? "Password must contain at least one lowercase letter"
-        : null,
-    },
-  };
+export const formatDate = (date) =>
+  date
+    ? new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(date))
+    : "";
+
+// Some listings were typed as "ELECTRONICS". Short codes such as "UK" stay.
+export const tidyCase = (text = "") =>
+  text.length > 3 && text === text.toUpperCase()
+    ? text.charAt(0) + text.slice(1).toLowerCase()
+    : text;
+
+// "300 in stock" for single units, "300 kg in stock" otherwise.
+export const formatQuantity = (quantity, unit) =>
+  !unit || ["unit", "units", "pcs", "pc", "piece"].includes(unit.toLowerCase())
+    ? formatNumber(quantity)
+    : `${formatNumber(quantity)} ${unit}`;
+
+const PAINTS = ["green", "oxide", "blue", "yellow", "slate", "plum"];
+
+// The same category always gets the same paint.
+export const paintFor = (text = "") => {
+  let hash = 0;
+  for (const char of text.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return `paint-${PAINTS[hash % PAINTS.length]}`;
 };
 
-// Formatting utilities
-export const formatCurrency = (amount, currency = "USD") => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency,
-  }).format(amount);
+// Unsplash links serve the full-size original unless told otherwise.
+export const sizedImage = (src, width) => {
+  try {
+    const url = new URL(src);
+    if (url.hostname === "images.unsplash.com") {
+      url.searchParams.set("w", String(width));
+      url.searchParams.set("q", "70");
+      url.searchParams.set("auto", "format");
+      url.searchParams.set("fit", "crop");
+    }
+    return url.toString();
+  } catch {
+    return "";
+  }
 };
 
-export const truncateText = (text, maxLength = 50) => {
-  if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength) + "...";
+export const MIN_PASSWORD = 8;
+
+export const passwordProblem = (password) => {
+  if (password.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters`;
+  if (!/[A-Z]/.test(password)) return "Add an uppercase letter";
+  if (!/[a-z]/.test(password)) return "Add a lowercase letter";
+  return "";
 };
 
-// Array utilities
-export const searchByName = (items, searchTerm) => {
-  const normalizedSearch = searchTerm.toLowerCase();
-
-  return items.filter((item) => {
-    const name = item?.productName || item?.name || "";
-
-    return name.toLowerCase().includes(normalizedSearch);
-  });
-};
+export const isEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

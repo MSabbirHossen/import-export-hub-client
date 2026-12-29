@@ -1,317 +1,144 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { motion } from "framer-motion";
-import Marquee from "react-fast-marquee";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import ContainerTile from "../components/ContainerTile";
+import { ErrorNote } from "../components/Feedback";
+import { useFetch } from "../hooks/useFetch";
+import { productAPI } from "../utils/api";
+import { formatNumber, tidyCase } from "../utils/helpers";
 
-import {
-  FaArrowRight,
-  FaGlobe,
-  FaLock,
-  FaShippingFast,
-  FaBoxOpen,
-  FaChartLine,
-} from "react-icons/fa";
+const STEPS = [
+  ["Request", "Choose a quantity. That stock is held for you straight away."],
+  ["Confirmed", "The exporter accepts and contacts you about payment and delivery."],
+  ["Shipped", "You get a notification when it leaves."],
+  ["Delivered", "Mark it as received to close the import."],
+];
 
-import ProductCard from "../components/ProductCard";
-import { useProducts } from "../hooks/useProducts";
+const latest = () => productAPI.latest(6);
 
-export default function HomePage() {
-  const { fetchLatestProducts } = useProducts();
+function Yard() {
+  const { data: products, loading, error, reload } = useFetch(latest);
 
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    document.title = "ImportHub | Global Trade Marketplace";
-
-    const loadProducts = async () => {
-      try {
-        const data = await fetchLatestProducts();
-        setProducts(data || []);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProducts();
-  }, []);
+  if (error) return <ErrorNote error={error} onRetry={reload} />;
 
   return (
-    <main className="overflow-hidden bg-base-100 text-base-content">
-      {/* ================================================= */}
-      {/* HERO */}
-      {/* ================================================= */}
-
-      <section className="relative border-b border-base-300">
-        {/* Background Glow */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/2 top-0 h-125 w-125 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl opacity-40"></div>
-        </div>
-
-        <div className="container relative mx-auto grid min-h-[90vh] items-center gap-16 px-4 py-20 lg:grid-cols-2">
-          {/* LEFT */}
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
-            >
-              🌍 Trusted by Global Traders
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="mt-8 text-5xl font-black leading-tight md:text-7xl"
-            >
-              Simplifying
-              <span className="block text-blue-600">Global Trade</span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mt-8 max-w-xl text-lg leading-relaxed text-slate-600"
-            >
-              Discover products, connect with suppliers, and grow your
-              import-export business with a modern marketplace built for
-              international trade.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mt-10 flex flex-wrap gap-4"
-            >
-              <Link to="/products" className="btn-primary">
-                Explore Products
-              </Link>
-
-              <Link to="/add-export" className="btn-secondary">
-                Start Selling
-              </Link>
-            </motion.div>
-
-            {/* STATS */}
-            <div className="mt-14 grid grid-cols-3 gap-6 border-t border-slate-200 pt-8">
-              <div>
-                <h3 className="text-3xl font-black">50+</h3>
-                <p className="mt-2 text-sm text-slate-500">Countries</p>
-              </div>
-
-              <div>
-                <h3 className="text-3xl font-black">10K+</h3>
-                <p className="mt-2 text-sm text-slate-500">Traders</p>
-              </div>
-
-              <div>
-                <h3 className="text-3xl font-black">24/7</h3>
-                <p className="mt-2 text-sm text-slate-500">Support</p>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4 }}
-            className="relative hidden md:block"
-          >
-            <div className="rounded-4xl border border-base-300 bg-base-100 p-6 shadow-2xl shadow-base-300/50">
-              <img
-                src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1400&auto=format&fit=crop"
-                alt="Global Trade"
-                className="h-125 w-full rounded-3xl object-cover"
-              />
-            </div>
-
-            {/* FLOATING CARD */}
-            <div className="absolute -bottom-8 -left-8 hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xl lg:block">
-              <div className="flex items-center gap-4">
-                <div className="rounded-2xl bg-blue-100 p-4 text-blue-600">
-                  <FaChartLine className="text-2xl" />
-                </div>
-
-                <div>
-                  <h4 className="font-bold">Growing Marketplace</h4>
-                  <p className="text-sm text-slate-500">
-                    Thousands of active listings
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ================================================= */}
-      {/* MARQUEE */}
-      {/* ================================================= */}
-
-      <section className="border-b border-base-300 bg-base-100 py-5">
-        <Marquee gradient={false} speed={40}>
-          <div className="flex gap-14 text-sm font-semibold text-slate-600">
-            <span>🚢 Fast Global Shipping</span>
-            <span>🔒 Secure Transactions</span>
-            <span>🌎 International Suppliers</span>
-            <span>📦 Verified Products</span>
-            <span>⭐ Trusted Marketplace</span>
-            <span>💼 B2B Trading Platform</span>
-          </div>
-        </Marquee>
-      </section>
-
-      {/* ================================================= */}
-      {/* PRODUCTS */}
-      {/* ================================================= */}
-
-      <section className="container mx-auto px-4 py-24">
-        <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="font-semibold uppercase tracking-[0.2em] text-blue-600">
-              Latest Products
-            </p>
-
-            <h2 className="mt-3 text-4xl font-black md:text-5xl">
-              Trending Marketplace Listings
-            </h2>
-
-            <p className="mt-5 max-w-2xl text-lg text-slate-600">
-              Explore newly added products from trusted suppliers worldwide.
-            </p>
-          </div>
-
+    <section aria-label="Newest listings">
+      <div className="grid auto-rows-fr gap-[3px] sm:grid-cols-2 lg:grid-cols-3">
+        {loading &&
+          Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="skeleton min-h-40 max-sm:nth-[n+5]:hidden" />
+          ))}
+        {products?.map((product, index) => (
+          <ContainerTile
+            key={product._id}
+            product={product}
+            // The bottom row lands first, as it would in a real yard.
+            index={products.length - 1 - index}
+            className="max-sm:nth-[n+5]:hidden"
+          />
+        ))}
+        {products?.length === 0 && (
           <Link
-            to="/products"
-            className="inline-flex items-center gap-2 font-semibold text-blue-600 transition hover:gap-3"
+            to="/add-export"
+            className="container-box paint-green flex min-h-40 items-center justify-center p-8 text-center text-lg font-bold underline sm:col-span-2 lg:col-span-3"
           >
-            View All Products
-            <FaArrowRight />
+            Nothing is listed yet. List the first product
           </Link>
-        </div>
-
-        {loading ? (
-          <div className="flex justify-center py-24">
-            <span className="loading loading-spinner loading-lg text-blue-600"></span>
-          </div>
-        ) : products.length > 0 ? (
-          <div className="grid auto-rows-fr grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-4xl border border-base-300 bg-base-100 p-20 text-center">
-            <h3 className="text-3xl font-black">No Products Available</h3>
-
-            <p className="mt-4 text-slate-500">
-              New products will appear here soon.
-            </p>
-          </div>
         )}
-      </section>
+      </div>
+      <div className="h-3 bg-ground" />
+    </section>
+  );
+}
 
-      {/* ================================================= */}
-      {/* FEATURES */}
-      {/* ================================================= */}
+export default function HomePage() {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const { data: filters } = useFetch(productAPI.filters);
 
-      <section className="border-y border-base-300 bg-base-100 py-24">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-semibold uppercase tracking-[0.2em] text-blue-600">
-              Why ImportHub
-            </p>
+  const search = (event) => {
+    event.preventDefault();
+    const text = query.trim();
+    navigate(text ? `/products?search=${encodeURIComponent(text)}` : "/products");
+  };
 
-            <h2 className="mt-4 text-4xl font-black md:text-5xl">
-              Built for Modern International Trade
-            </h2>
+  return (
+    <main>
+      <title>ImportHub: buy stock directly from exporters</title>
 
-            <p className="mt-6 text-lg leading-relaxed text-slate-600">
-              Everything you need to connect with suppliers, manage listings,
-              and trade confidently.
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {/* CARD */}
-            <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
-              <div className="mb-8 inline-flex rounded-2xl bg-blue-100 p-5 text-blue-600">
-                <FaGlobe className="text-3xl" />
-              </div>
-
-              <h3 className="text-2xl font-black">Global Reach</h3>
-
-              <p className="mt-5 leading-relaxed text-slate-600">
-                Connect with buyers and suppliers from more than 50 countries
-                around the world.
-              </p>
-            </div>
-
-            <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
-              <div className="mb-8 inline-flex rounded-2xl bg-blue-100 p-5 text-blue-600">
-                <FaShippingFast className="text-3xl" />
-              </div>
-
-              <h3 className="text-2xl font-black">Fast Logistics</h3>
-
-              <p className="mt-5 leading-relaxed text-base-content/70">
-                Reliable delivery and shipping solutions for international
-                businesses.
-              </p>
-            </div>
-
-            <div className="group rounded-4xl border border-base-300 bg-base-200 p-10 transition-all hover:-translate-y-1 hover:bg-base-100 hover:shadow-xl">
-              <div className="mb-8 inline-flex rounded-2xl bg-primary/10 p-5 text-primary">
-                <FaLock className="text-3xl" />
-              </div>
-
-              <h3 className="text-2xl font-black">Secure Trading</h3>
-
-              <p className="mt-5 leading-relaxed text-base-content/70">
-                Safe payments and verified listings help you trade with
-                confidence.
-              </p>
-            </div>
-          </div>
+      <div className="wrap pt-10 sm:pt-14">
+        <div className="grid items-end gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+          <h1 className="text-[clamp(2.1rem,1.2rem+3.6vw,3.75rem)] leading-[1.04]">
+            See what exporters have in stock, and import it directly
+          </h1>
+          <form role="search" onSubmit={search} className="flex">
+            <label htmlFor="home-search" className="sr-only">
+              Search products
+            </label>
+            <input
+              id="home-search"
+              type="search"
+              className="input min-h-12 rounded-r-none border-r-0"
+              placeholder="Tea, keyboards, Italy"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <button type="submit" className="btn btn-primary min-h-12 rounded-l-none">
+              Search
+            </button>
+          </form>
         </div>
+        <div className="mt-10 sm:mt-12">
+          <Yard />
+        </div>
+      </div>
+
+      {filters?.categories.length > 0 && (
+        <section className="wrap mt-16 sm:mt-24">
+          <h2 className="text-2xl">Browse by category</h2>
+          <ul className="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-3">
+            {filters.categories.slice(0, 9).map(({ value, count }) => (
+              <li key={value} className="border-b border-line">
+                <Link
+                  to={`/products?category=${encodeURIComponent(value)}`}
+                  className="flex min-h-14 items-center justify-between gap-4 text-lg font-semibold underline-offset-4 hover:underline"
+                >
+                  {tidyCase(value)}
+                  <span className="text-base font-normal text-muted">{formatNumber(count)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="wrap mt-16 sm:mt-24">
+        <h2 className="text-2xl">How an import moves</h2>
+        <ol className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-1">
+          {STEPS.map(([name, text]) => (
+            <li key={name}>
+              <div className="h-2 bg-brand" />
+              <h3 className="mt-4 text-lg">{name}</h3>
+              <p className="mt-1 max-w-xs text-muted lg:pr-6">{text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* ================================================= */}
-      {/* CTA */}
-      {/* ================================================= */}
-
-      <section className="container mx-auto px-4 py-24">
-        <div className="relative overflow-hidden rounded-4xl bg-base-content px-8 py-20 text-center text-base-100 md:px-16">
-          {/* Glow */}
-          <div className="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl"></div>
-
-          <div className="relative">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 backdrop-blur">
-              <FaBoxOpen className="text-3xl" />
-            </div>
-
-            <h2 className="text-4xl font-black md:text-5xl">
-              Ready to Expand Your Business?
-            </h2>
-
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-base-100/80">
-              Start listing products, connect with global traders, and grow your
-              international business.
+      <section className="wrap my-16 sm:my-24">
+        <div className="flex flex-col gap-6 bg-signal p-6 text-on-signal sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="text-2xl">Have stock to export?</h2>
+            <p className="mt-2 max-w-prose">
+              List it with a price and quantity. Stock counts down as orders come in, and you
+              confirm each one.
             </p>
-
-            <Link
-              to="/add-export"
-              className="mt-10 inline-flex rounded-xl bg-primary px-8 py-4 font-semibold text-primary-content transition hover:opacity-90"
-            >
-              Add Your First Product
-            </Link>
           </div>
+          <Link
+            to="/add-export"
+            className="btn shrink-0 bg-on-signal text-signal hover:underline focus-visible:outline-on-signal"
+          >
+            List a product
+          </Link>
         </div>
       </section>
     </main>

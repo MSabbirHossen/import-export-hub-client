@@ -1,6 +1,6 @@
 # ImportHub website
 
-React 19, Vite, Tailwind CSS and Firebase Auth. It talks to the [ImportHub API](https://github.com/MSabbirHossen/export-import-project/tree/main/backend).
+React 19, Vite, Tailwind CSS and Firebase Auth. It talks to the [ImportHub API](https://github.com/sabb1rhossen/export-import-project/tree/main/backend).
 
 Live site: https://import-export-hub-client.vercel.app
 

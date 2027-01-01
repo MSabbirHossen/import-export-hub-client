@@ -17,7 +17,7 @@ export default function Footer() {
           <Link className="link" to="/privacy">Privacy</Link>
           <a
             className="link"
-            href="https://github.com/MSabbirHossen/import-export-hub-client/issues"
+            href="https://github.com/sabb1rhossen/import-export-hub-client/issues"
             target="_blank"
             rel="noreferrer"
           >
